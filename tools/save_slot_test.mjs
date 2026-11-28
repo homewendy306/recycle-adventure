@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {CONFIG} from '../assets/script/config.js';
+const store=new Map([['recycle-audio-v6','{"musicVolume":33}']]);let fail=false;
+globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('quota');store.set(k,v)}};
+const {load,saveSummary,newGame,ensureGame,record,claimFinal,collection}=await import('../assets/script/systems/save.js');
+assert.equal(saveSummary().hasSave,false);assert.equal(newGame(),true);assert.equal(saveSummary().hasSave,true);assert.equal(saveSummary().count,0);
+record(2,1234);assert.equal(saveSummary().lastStage,2);assert.equal(saveSummary().count,1);assert.equal(load()[2].highScore,1234);
+const freshModule=await import('../assets/script/systems/save.js?reload');assert.equal(freshModule.saveSummary().count,1);assert.equal(freshModule.saveSummary().lastStage,2);
+fail=true;assert.equal(newGame(),false);assert.equal(saveSummary().count,1);assert.equal(JSON.parse(store.get(CONFIG.saveKey))[2].highScore,1234);
+record(1,800);assert.equal(saveSummary().count,2);assert.equal(saveSummary().storageOK,false);
+fail=false;record(1,900);assert.equal(saveSummary().storageOK,true);assert.equal(load()[1].highScore,900);
+assert.equal(claimFinal(),true);assert.equal(collection().final,true);
+assert.equal(newGame(),true);assert.equal(collection().count,0);assert.equal(collection().final,false);assert.equal(load()[2],undefined);assert.equal(store.get('recycle-audio-v6'),'{"musicVolume":33}');
+store.set(CONFIG.saveKey,JSON.stringify({2:{cleared:true,highScore:500}}));assert.equal(saveSummary().hasSave,true);assert.equal(saveSummary().count,1);assert.equal(saveSummary().updatedAt,null);
+store.delete(CONFIG.saveKey);assert.equal(saveSummary().hasSave,false);assert.equal(ensureGame().hasSave,true);assert.equal(collection().count,0);
+console.log('PASS: new slot, reload, continue data, failed reset preserves save, write failure fallback, retry, full reset, audio preserved, legacy save');

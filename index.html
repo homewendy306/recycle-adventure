@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>垃圾分類大冒險 V21.12 · 嘉商校園冒險</title>
+  <meta name="description" content="探索嘉商校園、擊敗垃圾怪物、蒐集回收之力的 2D 教育冒險遊戲。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="垃圾分類大冒險｜嘉商校園回收之旅">
+  <meta property="og:description" content="探索嘉商校園、擊敗垃圾怪物、蒐集回收之力！">
+  <meta property="og:image" content="assets/img/ui/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="垃圾分類大冒險遊戲標誌、嘉商校門與主角">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/img/ui/og-image.jpg">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/ui/favicon.png" sizes="256x256">
+  <link rel="apple-touch-icon" href="assets/img/ui/favicon.png">
+  <link rel="stylesheet" href="assets/style/index.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button aria-label="首頁" title="首頁" id="btnHome" class="chrome-btn"><span aria-hidden="true">🏠</span><span class="chrome-label">首頁</span></button>
+        <button id="btnSound" class="chrome-btn"><span aria-hidden="true">🔊</span><span class="chrome-label">音效</span></button>
+      </div>
+      <div class="topbar-right">
+        <button aria-label="紀錄" title="紀錄" id="btnRecord" class="chrome-btn"><span aria-hidden="true">📘</span><span class="chrome-label">紀錄</span></button>
+        <button id="btnFullscreen" class="chrome-btn" aria-label="全螢幕" title="全螢幕"><span aria-hidden="true">⛶</span><span class="chrome-label">全螢幕</span></button>
+        <button aria-label="暫停" title="暫停" id="btnPause" class="chrome-btn"><span aria-hidden="true">⏸</span><span class="chrome-label">暫停</span></button>
+      </div>
+    </header>
+    <main id="screen"></main>
+    <div id="fullscreenNotice" role="status" hidden></div>
+    <div id="overlay" class="overlay-root" hidden></div>
+  </div>
+  <script type="module" src="assets/script/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+import {sfx} from '../core/audio.js';
+import {show,screen,onLeave} from '../scene.js';
+import {GARBAGE,CATEGORIES} from '../data.js';
+import {POWERS} from '../../data/powers.js';
+import {CONFIG} from '../config.js';
+
+function buildBinIcon(cat){
+  const icons={paper:'📄',general:'🗑️',plastic:'🧴',metal:'🥫',glass:'🍾',food:'🍎',paperContainer:'🥤'};
+  return icons[cat]||'♻';
+}
+
+export function sorting(level,score,done,onComplete){
+  const pool=[...level.sorting.pool];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const ids=pool.slice(0,level.sorting.count),remaining=new Set(ids),wrong=new Set();
+  let selected=null,earned=0,finished=false,reward=null;
+  const power=POWERS.find(p=>p.id===level.id);
+
+  show(`
+  <section class="sorting-stage sorting-stage-minimal">
+    <div class="sorting-bg" style="background-image:url('${level.background}')"></div>
+    <div class="sorting-overlay"></div>
+
+    <div class="sorting-shell sorting-shell-minimal">
+      <header class="sorting-topbar-minimal">
+        <h2>最終分類</h2>
+        <div class="sorting-mini-stats">
+          <span class="sorting-mini-pill">進度 <b id="progress">0 / ${ids.length}</b></span>
+          <span class="sorting-mini-pill">加分 <b id="sortingEarned">0</b></span>
+        </div>
+      </header>
+
+      <div class="sorting-focus-board">
+        <section class="sorting-items-panel sorting-items-panel-minimal">
+          <div class="items sorting-items-grid sorting-items-grid-minimal" style="--item-count:${ids.length}">
+            ${ids.map(id=>`<div tabindex="0" role="button" class="trash sorting-trash sorting-trash-minimal" draggable="true" data-id="${id}"><div class="sorting-trash-art"><img draggable="false" src="${GARBAGE[id].image}" alt="${GARBAGE[id].name}"></div><div class="sorting-trash-name">${GARBAGE[id].name}</div></div>`).join('')}
+          </div>
+        </section>
+
+        <section class="sorting-bins-panel sorting-bins-panel-minimal">
+          <div class="bins sorting-bins-grid sorting-bins-grid-minimal" style="--bin-count:${level.categories.length}">
+            ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon">${buildBinIcon(c)}</span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
+          </div>
+          <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">拖曳或點選垃圾後，再放進正確垃圾桶。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="sorting-clear-overlay" id="sortingClear" hidden>
+      <div class="sorting-clear-burst" aria-hidden="true"></div>
+      <div class="sorting-clear-card">
+        <div class="sorting-clear-sub">MISSION COMPLETE</div>
+        <div class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</div>
+        <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
+        <div class="clear-power" id="clearPower" hidden><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}">${power?.symbol||'♻'}</span><div><small id="clearPowerLabel"></small><strong>${power?.name||'回收之力'}</strong></div></div>
+        <button id="finishStageBtn" class="primary-btn">查看成績</button>
+      </div>
+    </div>
+  </section>`);
+
+  const stage=screen.querySelector('.sorting-stage');
+  let active=true;
+  const timers=new Set();
+  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(active&&stage.isConnected)fn()},ms);timers.add(t);};
+  onLeave(()=>{active=false;for(const t of timers)clearTimeout(t);timers.clear()});
+  const progressEl=document.getElementById('progress');
+  const earnedEl=document.getElementById('sortingEarned');
+  const clearEl=document.getElementById('sortingClear');
+  const clearEarned=document.getElementById('clearEarned');
+  const feedbackEl=document.getElementById('feedback');
+
+  const update=()=>{
+    progressEl.textContent=`${ids.length-remaining.size} / ${ids.length}`;
+    earnedEl.textContent=earned;
+  };
+  update();
+
+  function celebrateFinish(){
+    if(finished||!active||!stage.isConnected) return;
+    finished=true;
+    sfx('clear');
+    clearEarned.textContent = `+${earned}`;
+    if(reward){
+      stage.querySelector('#clearPower').hidden=false;
+      stage.querySelector('#clearPowerLabel').textContent=reward.first?'獲得回收之力！':'已收藏 · 本次不重複獲得';
+    }
+    clearEl.hidden=false;
+    requestAnimationFrame(()=>{if(active)clearEl.classList.add('show')});
+    document.getElementById('finishStageBtn').onclick=e=>{if(!active||e.currentTarget.disabled)return;e.currentTarget.disabled=true;done(score+earned+CONFIG.score.clear,earned,reward)};
+  }
+
+  function flashBin(cat,success){
+    const bin=screen.querySelector(`.sorting-bin[data-cat="${cat}"]`);
+    if(!bin) return;
+    bin.classList.remove('ok','wrong');
+    void bin.offsetWidth;
+    bin.classList.add(success?'ok':'wrong');
+  }
+
+  function place(id,cat){
+    if(!active||!id||!remaining.has(id)||finished)return;
+    const item=GARBAGE[id];
+    const card=screen.querySelector(`[data-id="${id}"]`);
+    if(item.category!==cat){
+      sfx('wrong');
+      wrong.add(id);
+      flashBin(cat,false);
+      feedbackEl.textContent='分類錯誤';
+      card?.classList.remove('correct-pop');
+      card?.classList.add('wrong-shake');
+      later(()=>card?.classList.remove('wrong-shake'),420);
+      return;
+    }
+    sfx('correct');
+    if(!wrong.has(id)) earned+=CONFIG.score.sorting;
+    remaining.delete(id);
+    selected=null;
+    flashBin(cat,true);
+    feedbackEl.textContent='分類正確';
+    update();
+    if(card){
+      // Preserve the original slot so the remaining items never jump sideways.
+      const img=card.querySelector('img');
+      const mouth=stage.querySelector(`.sorting-bin[data-cat="${cat}"] .sorting-bin-mouth`);
+      if(img&&mouth&&img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const a=img.getBoundingClientRect(),b=mouth.getBoundingClientRect(),r=stage.getBoundingClientRect();
+        const flying=img.cloneNode();flying.className='sorting-flying-item';flying.setAttribute('aria-hidden','true');
+        Object.assign(flying.style,{left:`${a.left-r.left}px`,top:`${a.top-r.top}px`,width:`${a.width}px`,height:`${a.height}px`});
+        stage.append(flying);
+        flying.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+b.height/2)-(a.top+a.height/2)}px) scale(.12)`,opacity:.2}],{duration:320,easing:'cubic-bezier(.3,.1,.6,1)',fill:'forwards'});
+        later(()=>flying.remove(),340);
+      }
+      card.classList.remove('selected','wrong-shake');card.classList.add('sorted');card.draggable=false;card.tabIndex=-1;card.setAttribute('aria-hidden','true');
+    }
+    if(!remaining.size){
+      // Commit as soon as the final item is sorted, even if the player leaves before the animation.
+      reward=onComplete?.(score+earned+CONFIG.score.clear,earned)??null;
+      later(celebrateFinish,420);
+    }
+  }
+
+  for(const el of screen.querySelectorAll('.sorting-trash')){
+    el.onclick=()=>{
+      if(!remaining.has(el.dataset.id)||finished)return;
+      selected=el.dataset.id;
+      screen.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===el));
+      feedbackEl.textContent='已選擇：'+GARBAGE[selected].name;
+    };
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
+    el.ondragstart=e=>{if(!remaining.has(el.dataset.id)||finished){e.preventDefault();return}selected=el.dataset.id;e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';screen.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===el))};
+  }
+  for(const b of screen.querySelectorAll('.sorting-bin')){
+    b.ondragover=e=>{e.preventDefault();b.classList.add('drop-ready');e.dataTransfer.dropEffect='move'};
+    b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove('drop-ready')};
+    b.ondrop=e=>{e.preventDefault();b.classList.remove('drop-ready');place(e.dataTransfer.getData('text/plain'),b.dataset.cat)};
+    b.onclick=()=>place(selected,b.dataset.cat);
+  }
+}
