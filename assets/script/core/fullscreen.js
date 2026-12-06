@@ -23,8 +23,17 @@ export async function toggleFullscreen(){
     refresh();
   }catch{notice('此瀏覽器未允許全螢幕。電腦可試用 F11；手機建議橫向遊玩。');refresh()}
 }
-export function initFullscreen(){
+let autoAttempted=false;
+export function initFullscreen(auto=false){
   const b=document.getElementById('btnFullscreen');if(b)b.onclick=toggleFullscreen;
   document.addEventListener('fullscreenchange',refresh);document.addEventListener('webkitfullscreenchange',refresh);
+  if(auto){
+    // Native fullscreen requires a trusted gesture on most browsers.
+    const enter=async()=>{if(autoAttempted||isFullscreen())return;autoAttempted=true;await toggleFullscreen()};
+    const first=e=>{if(e.code==='Escape'||e.target?.closest?.('#btnFullscreen,#homeFullscreen')){autoAttempted=true;return}enter()};
+    document.addEventListener('click',first,{capture:true,once:true});
+    document.addEventListener('keydown',first,{capture:true,once:true});
+    document.addEventListener('keydown',e=>{if(e.code==='Escape'){autoAttempted=true;if(isFullscreen()){e.preventDefault();e.stopImmediatePropagation();const exit=document.exitFullscreen||document.webkitExitFullscreen;exit?.call(document)}}},true);
+  }
   refresh();
 }

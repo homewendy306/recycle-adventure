@@ -12,6 +12,8 @@ categories=(ROOT/'assets/data/categories.js').read_text().replace('export const'
 stage_id=int(os.getenv('STAGE_ID','1'))
 level=(ROOT/f'assets/levels/level{stage_id:02}.js').read_text().replace('export default','const level=',1)
 scene=re.sub(r'^import .*?;\n','',(ROOT/'assets/script/scenes/sortingScene.js').read_text(),flags=re.M).replace('export function','function',1)
+bin_art={c:'data:image/svg+xml;base64,'+base64.b64encode((ROOT/f'assets/img/ui/bin-{c}.svg').read_bytes()).decode() for c in ['paper','plastic','general']}
+scene='const binArtData='+json.dumps(bin_art)+';\n'+scene.replace('assets/img/ui/bin-${c}.svg','${binArtData[c]}')
 result_source=(ROOT/'assets/script/main.js').read_text().split('function result(l,total,earned,reward){',1)[1].rsplit('home();',1)[0]
 result_source='function result(l,total,earned,reward){'+result_source
 powers=(ROOT/'assets/data/powers.js').read_text().replace('export const','const')
@@ -36,12 +38,12 @@ with sync_playwright() as p:
    assert label['y']-icon['y']-icon['height']>=7,(w,h,'bin label spacing',icon,label)
    assert inside(icon,body) and inside(label,body),(w,h,'bin content clipped')
   # Try wrong answer, then correct; drag the second item and click the rest.
-  primary='paper' if stage_id==1 else 'plastic'; first_id='newspaper' if stage_id==1 else 'bottle'; general_ids=('tissue','wrapper','straw'); first=page.locator(f'[data-id="{first_id}"]');first.click();page.locator('[data-cat="general"]').click();assert page.locator('#feedback').inner_text()=='分類錯誤';page.locator(f'[data-cat="{primary}"]').click();assert page.locator('#progress').inner_text()=='1 / 6';assert page.locator('#sortingEarned').inner_text()=='0'
+  primary='paper' if stage_id==1 else 'plastic'; first_id='newspaper' if stage_id==1 else 'bottle'; general_ids=('tissue','wrapper','straw','receipt'); first=page.locator(f'[data-id="{first_id}"]');first.click();page.locator('[data-cat="general"]').click();assert page.locator('#feedback').inner_text()=='分類錯誤';page.locator(f'[data-cat="{primary}"]').click();assert page.locator('#progress').inner_text()=='1 / 6';assert page.locator('#sortingEarned').inner_text()=='0'
   remaining=page.locator('.sorting-trash:not(.sorted)'); second=remaining.first; ident=second.get_attribute('data-id');cat='general' if ident in general_ids else primary
   if not touch: second.drag_to(page.locator(f'[data-cat="{cat}"]'))
   else: second.tap();page.locator(f'[data-cat="{cat}"]').tap()
   assert page.locator('#progress').inner_text()=='2 / 6',(w,h,'drag or tap failed')
-  for ident in (['cardboard','exam','notebook','tissue','wrapper'] if stage_id==1 else ['shampoo','detergent','plasticCup','straw','wrapper']):
+  for ident in (['cardboard','exam','receipt','tissue','wrapper'] if stage_id==1 else ['shampoo','detergent','plasticCup','straw','wrapper']):
    item=page.locator(f'[data-id="{ident}"]:not(.sorted)')
    if item.count():item.click();page.locator('[data-cat="'+('general' if ident in general_ids else primary)+'"]').click()
   page.locator('#sortingClear').wait_for(state='visible'); assert page.locator('#sortingEarned').inner_text()=='500'

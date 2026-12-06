@@ -7,7 +7,15 @@ function label(c,t,x,y,size=14,color='#fff7df'){c.save();c.font=`800 ${size}px s
 export function paintBackground(c,image,map,cam,t,boss=false){
   rect(c,0,0,W,H,boss?'#36344c':'#e9d8b3');
   if(image.complete&&image.naturalWidth){const campus=String(image.src||'').includes('cyvs-');const parallax=campus?.08:.20;const extra=Math.max(0,map.width-W)*parallax;const sw=image.naturalWidth,sh=image.naturalHeight;const floorSource=sh*(campus?.95:.866);
-    c.drawImage(image,0,0,sw,floorSource,-cam*parallax,0,W+extra,map.groundY);
+    if(map.panorama&&!boss){
+      // Uniform scale preserves architecture; camera progress maps onto available panorama travel.
+      const sourceH=sh;
+      const scale=Math.max(map.groundY/sourceH,W/sw);
+      const sourceW=W/scale;
+      const progress=Math.max(0,Math.min(1,cam/Math.max(1,map.width-W)));
+      const start=(sw-sourceW)*progress;
+      c.drawImage(image,start,0,sourceW,map.groundY/scale,0,0,W,map.groundY);
+    }else if(campus&&boss){const scale=Math.max(W/sw,map.groundY/sh),sourceW=W/scale,sourceH=map.groundY/scale;c.drawImage(image,(sw-sourceW)/2,(sh-sourceH)/2,sourceW,sourceH,0,0,W,map.groundY);}else c.drawImage(image,0,0,sw,floorSource,-cam*parallax,0,W+extra,map.groundY);
   }
   if(boss){const g=c.createRadialGradient(640,340,110,640,340,700);g.addColorStop(0,'#f4b56c0b');g.addColorStop(1,'#1a173665');rect(c,0,0,W,H,g)}
   // Slow floating dust catches the classroom sunlight, but never obstructs gameplay.

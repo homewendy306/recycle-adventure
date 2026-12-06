@@ -1,6 +1,7 @@
 export const CLIPS={idle:[0,7,8],walk:[1,12,18],jump:[2,8,16],crouch:[3,6,14],attack:[4,10,24],skill:[5,12,20],dash:[6,7,26],hurt:[7,6,18]};
 const atlas=new Image();
 atlas.src=new URL('../../img/player/hero-atlas.png',import.meta.url).href;
+const thrustPose=new Image();thrustPose.src=new URL('../../img/player/hero-thrust.png',import.meta.url).href;
 const CELL=128;
 const SCALE=.95;
 export function loadWeapon(){return null}
@@ -16,7 +17,9 @@ function getRedAtlas(){
   c.drawImage(atlas,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,40,44,0.76)';c.fillRect(0,0,canvas.width,canvas.height);
   redAtlas=canvas;return redAtlas;
 }
-export function drawHero(ctx,p,{red=false}={}){
+export function drawHero(ctx,p,{red=false,thrust=null}={}){
+  if(thrust&&!red&&thrustPose.complete&&thrustPose.naturalWidth){ctx.save();ctx.translate(p.x+thrust.dir*(thrust.lunge||0),p.y);ctx.scale(thrust.dir,1);ctx.drawImage(thrustPose,-CELL*.5*SCALE,-CELL*.92*SCALE,CELL*SCALE,CELL*SCALE);ctx.restore();return;}
+
   const state=p.anim||'idle';
   const [row,n,fps]=CLIPS[state];
   let frame=Math.floor((p.animTime||0)*fps);

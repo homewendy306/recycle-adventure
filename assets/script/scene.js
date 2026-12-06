@@ -26,6 +26,6 @@ export function setChrome(opts={}){chrome={onSound:null,...chrome,...opts}; if(!
 export function openModal(html,onClose){closeModal();modalClose=onClose||null;overlay.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true">${html}</div>`;overlay.hidden=false;overlay.inert=false;overlay.querySelector('button')?.focus()}
 export function closeModal(notify=true){const cb=modalClose;modalClose=null;overlay.hidden=true;overlay.inert=true;overlay.innerHTML='';if(notify)cb?.()}
 overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
-window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!overlay.hidden){e.stopImmediatePropagation();e.preventDefault();closeModal()}},true);
+window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!overlay.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement){e.stopImmediatePropagation();e.preventDefault();closeModal()}},true);
 export function getSoundEnabled(){return getAudioSettings().sfxEnabled}
 closeModal(false);

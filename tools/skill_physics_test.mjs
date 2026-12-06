@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {playerContact,projectileTouches,meleeTouches,updateRoamer} from '../assets/script/core/skillPhysics.js';
+import {hit} from '../assets/script/systems/combat.js';
+import {LEVELS} from '../assets/script/data.js';
+const enemy={x:200,y:570,hp:50};
+assert(projectileTouches({prevX:110,x:255,y:523,radius:18},enemy));
+assert(!projectileTouches({prevX:110,x:150,y:340,radius:18},enemy));
+assert(!projectileTouches({prevX:10,x:70,y:523,radius:18},enemy));
+const swing={x:100,y:523,dir:1,range:135,prevElapsed:.12,elapsed:.16,duration:.28};
+assert(meleeTouches(swing,enemy));assert(!meleeTouches({...swing,dir:-1},enemy));assert(!meleeTouches(swing,{x:430,y:570}));
+assert(playerContact({x:160,y:570},enemy));assert(!playerContact({x:160,y:390},enemy));
+assert(playerContact({x:100,y:570},enemy,true));
+const weak={hp:1,garbageId:'tissue'};hit(weak,'newspaper',false,{allowWrongKill:true});assert.equal(weak.hp,0);
+const e={x:500,y:570,home:500,platform:-1,hp:50,speed:44,spacing:76},map={width:3840,groundY:570,platforms:[]};
+const goals=new Set();let moved=0,last=e.x;
+const original=Math.random;let seq=0;Math.random=()=>[.2,.7,.1,.8,.4,.65][seq++%6];
+for(let k=0;k<2400;k++){updateRoamer(e,{x:2500,y:570},[e],map,1/120);goals.add(e.goal);moved+=Math.abs(last-e.x);last=e.x;assert(e.x>=80&&e.x<=920)}Math.random=original;
+assert(goals.size>=3&&moved>200);
+for(const l of LEVELS){assert(l.map.width>=3840);assert(fs.existsSync(new URL('../'+l.map.panorama,import.meta.url)));for(const m of l.monsters.filter(m=>m.platform>=0)){const p=l.map.platforms[m.platform];assert(m.x>p.x&&m.x<p.x+p.width)}assert(fs.existsSync(new URL(`../assets/img/bosses/boss0${l.id}-general-atlas.png`,import.meta.url)))}
+console.log('PASS: swept projectile collision and misses, directional sword collision, body contact, wrong-attribute HP floor removed in gameplay, variable roaming destinations, panoramic stage assets and new forms');

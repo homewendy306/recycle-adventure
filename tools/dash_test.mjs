@@ -15,9 +15,9 @@ p=player();p.x=400;p.y=410;step({dashPressed:true});step({downHeld:true,jumpPres
 const events={};globalThis.addEventListener=(type,fn)=>events[type]=fn;globalThis.document={querySelector:()=>null};
 const {consumeJumpPress,clearInput,touchDown,touchUp,pressed}=await import('../assets/script/core/input.js');
 function keydown(code,repeat=false){events.keydown({code,repeat,preventDefault(){}})}function keyup(code){events.keyup({code})}
-keydown('KeyC');keyup('KeyC');keydown('KeyC');keyup('KeyC');assert(consumeJumpPress());pressed.clear();assert(consumeJumpPress());assert(!consumeJumpPress());
+keydown('Space');keyup('Space');keydown('Space');keyup('Space');assert(consumeJumpPress());pressed.clear();assert(consumeJumpPress());assert(!consumeJumpPress());
 keydown('ArrowUp');keydown('ArrowUp',true);assert(consumeJumpPress());assert(!consumeJumpPress());keyup('ArrowUp');
-touchDown(1,'KeyC');touchUp(1);touchDown(2,'KeyC');touchUp(2);assert(consumeJumpPress()&&consumeJumpPress());clearInput();assert(!consumeJumpPress());
+touchDown(1,'Space');touchUp(1);touchDown(2,'Space');touchUp(2);assert(consumeJumpPress()&&consumeJumpPress());clearInput();assert(!consumeJumpPress());
 globalThis.Image=class{complete=true;naturalWidth=1536;naturalHeight=1024;src='';};
 const {createDashEffects,updateDashEffects,drawDashEffects,clearDashEffects}=await import('../assets/script/core/dashEffects.js');
 const v=createDashEffects();p=player();p.dashBoost=3;p.dashTime=.16;p.vx=680;p.dir=1;p.anim='dash';

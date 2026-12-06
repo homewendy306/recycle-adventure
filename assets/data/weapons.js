@@ -1,4 +1,5 @@
 export const WEAPONS = {
+  receipt:{name:"發票迴旋鏢",garbageId:"receipt",damage:22,range:105,cooldown:700,attackType:"boomerang",skillMultiplier:2},
   "newspaper": {
     "name": "報紙",
     "garbageId": "newspaper",
@@ -27,12 +28,12 @@ export const WEAPONS = {
     "skillMultiplier": 2
   },
   "straw": {
-    "name": "吸管",
+    "name": "吸管突刺",
     "garbageId": "straw",
     "damage": 26,
-    "range": 135,
+    "range": 108,
     "cooldown": 480,
-    "attackType": "melee",
+    "attackType": "thrust",
     "skillMultiplier": 2
   },
   "bottle": {

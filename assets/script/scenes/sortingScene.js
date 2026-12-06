@@ -23,7 +23,7 @@ export function sorting(level,score,done,onComplete){
 
     <div class="sorting-shell sorting-shell-minimal">
       <header class="sorting-topbar-minimal">
-        <h2>最終分類</h2>
+        <h2><span class="sorting-emblem" aria-hidden="true">♻</span> 最終分類</h2>
         <div class="sorting-mini-stats">
           <span class="sorting-mini-pill">進度 <b id="progress">0 / ${ids.length}</b></span>
           <span class="sorting-mini-pill">加分 <b id="sortingEarned">0</b></span>
@@ -39,9 +39,9 @@ export function sorting(level,score,done,onComplete){
 
         <section class="sorting-bins-panel sorting-bins-panel-minimal">
           <div class="bins sorting-bins-grid sorting-bins-grid-minimal" style="--bin-count:${level.categories.length}">
-            ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon">${buildBinIcon(c)}</span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
+            ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon"><img src="assets/img/ui/bin-${c}.svg" alt=""></span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
           </div>
-          <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">拖曳或點選垃圾後，再放進正確垃圾桶。</p>
+          <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">將垃圾拖入正確分類桶。</p>
         </section>
       </div>
     </div>
@@ -52,7 +52,7 @@ export function sorting(level,score,done,onComplete){
         <div class="sorting-clear-sub">MISSION COMPLETE</div>
         <div class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</div>
         <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
-        <div class="clear-power" id="clearPower" hidden><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}">${power?.symbol||'♻'}</span><div><small id="clearPowerLabel"></small><strong>${power?.name||'回收之力'}</strong></div></div>
+        <div class="clear-power reward-feature reward-feature-showcase" id="clearPower" hidden><div class="reward-jewel"><span class="reward-orbit"></span><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span><strong class="reward-ribbon">${power?.name||'回收之力'}</strong></div><div class="reward-description"><small id="clearPowerLabel"></small><strong>${power?.name||'回收之力'}</strong><p>${level.id===1?'讓紙張重獲新生。':'讓塑膠資源循環再生。'}</p></div></div>
         <button id="finishStageBtn" class="primary-btn">查看成績</button>
       </div>
     </div>
@@ -122,8 +122,11 @@ export function sorting(level,score,done,onComplete){
       // Preserve the original slot so the remaining items never jump sideways.
       const img=card.querySelector('img');
       const mouth=stage.querySelector(`.sorting-bin[data-cat="${cat}"] .sorting-bin-mouth`);
+      const binArt=stage.querySelector(`.sorting-bin[data-cat="${cat}"] .sorting-bin-icon img`);
       if(img&&mouth&&img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const a=img.getBoundingClientRect(),b=mouth.getBoundingClientRect(),r=stage.getBoundingClientRect();
+        const a=img.getBoundingClientRect(),r=stage.getBoundingClientRect();
+        const artBox=binArt?.getBoundingClientRect();
+        const b=artBox?.width>0&&artBox?.height>0?{left:artBox.left+artBox.width*.27,top:artBox.top+artBox.height*.18,width:artBox.width*.46,height:artBox.height*.07}:mouth.getBoundingClientRect();
         const flying=img.cloneNode();flying.className='sorting-flying-item';flying.setAttribute('aria-hidden','true');
         Object.assign(flying.style,{left:`${a.left-r.left}px`,top:`${a.top-r.top}px`,width:`${a.width}px`,height:`${a.height}px`});
         stage.append(flying);

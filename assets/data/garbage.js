@@ -1,4 +1,5 @@
 export const GARBAGE = {
+  receipt:{name:"感熱紙發票",category:"general",icon:"🧾",description:"本遊戲將感熱紙發票歸入一般垃圾；其他紙質發票依當地規定分類。",image:"assets/img/garbage/receipt.svg"},
   "newspaper": {
     "name": "報紙",
     "category": "paper",

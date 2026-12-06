@@ -1,3 +1,5 @@
+import {playerContact,projectileTouches,meleeTouches,updateRoamer,advanceBoomerang,boomerangTouches,thrustTouches,thrustGrip} from '../core/skillPhysics.js';
+import {drawThrown,drawSwing,drawBoomerang,drawThrust} from '../core/skillArt.js';
 import {drawStage02Monster} from '../core/stage02MonsterSprite.js';
 import {isDashInvincible,applyPlayerDamage} from '../core/playerDamage.js';
 import {createDashEffects,clearDashEffects,updateDashEffects,drawDashEffects} from '../core/dashEffects.js';
@@ -31,12 +33,12 @@ function getMonsterImage(type){return img(monsterSources[type]||new URL(`../../i
 
 
 export function battle(level,callbacks){
-  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦武器</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
+  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
   bindTouchControls(screen);
   setMusic('battle');
   clearInput();
   const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-  const bg=new Image();bg.src=level.background;const bossBg=new Image();bossBg.src=level.bossBackground||level.background;
+  const bg=new Image();bg.src=level.map.panorama||level.background;const bossBg=new Image();bossBg.src=level.bossBackground||level.background;
   let map=structuredClone(level.map);
   let p={x:90,y:map.groundY,vy:0,vx:0,grounded:true,coyote:0,jumpBuffer:0,dashTime:0,dashCooldown:0,attackAnim:0,hurtAnim:0,crouch:false,animTime:0,extraJump:false,jumpStarted:false,hp:C.maxHP,dir:1,inv:0};
   const dashVisual=createDashEffects();resetJump(p);
@@ -62,18 +64,18 @@ export function battle(level,callbacks){
       const weak=document.getElementById('bossWeak');
       const recommended=level.weapons.map((id,i)=>({id,i})).filter(({id})=>G[W[id].garbageId].category===cat);
       const chosen=recommended.find(({i})=>i===wi)||recommended[0];
-      const rec=recommended.map(({id,i})=>`${i+1} ${W[id].name}`).join(' / ');
+      const rec=recommended.map(({i})=>`${i===0?'A 回收':'S 一般垃圾'}`).join(' / ');
       document.getElementById('bossCategory').textContent=`當前：${CAT[cat].name}`;
-      document.getElementById('bossKey').textContent=chosen?String(chosen.i+1):'—';
-      const icon=document.getElementById('bossWeaponImage');icon.hidden=!chosen;if(chosen)icon.src=`assets/img/weapons/${chosen.id}.png`;
-      document.getElementById('bossWeaponName').textContent=chosen?W[chosen.id].name:'任意武器';
+      document.getElementById('bossKey').textContent=chosen?(chosen.i===0?'A':'S'):'—';
+      const icon=document.getElementById('bossWeaponImage');icon.hidden=!chosen;if(chosen)icon.src=`assets/img/garbage/${chosen.id}.svg`;
+      document.getElementById('bossWeaponName').textContent=chosen?(chosen.i===0?'回收':'一般垃圾'):'任意技能';
       weak.setAttribute('data-match',String(recommended.some(({i})=>i===wi)));weak.style.setProperty?.('--category-color',CAT[cat].color);
-      weak.setAttribute('aria-label',`當前屬性 ${CAT[cat].name}，推薦武器 ${rec}`);
+      weak.setAttribute('aria-label',`當前屬性 ${CAT[cat].name}，推薦技能 ${rec}`);
       document.getElementById('bossStatus').textContent=boss.hp/boss.maxHP<=(boss.ultimateThreshold??.2)?'危險 · 殘血階段':'';
       document.getElementById('bossHP').textContent=`${boss.hp} / ${boss.maxHP}`;document.getElementById('bossFill').style.width=(boss.hp/boss.maxHP*100)+'%';
     }
-    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i+1} ${w.name}${recommended?' 推薦武器':''}"><img src="assets/img/weapons/${id}.png" alt=""><span><b>${i+1}. ${w.name}</b><small>${CAT[category].name} · ${w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
-    weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(wi!==+b.dataset.w){wi=+b.dataset.w;sfx('switch');hud()}b.blur?.()});
+    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?'突刺':w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
+    weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{attack(+b.dataset.w);b.blur?.()});
   }
   hud();
 
@@ -115,32 +117,30 @@ export function battle(level,callbacks){
     const d={...C.bossDefaults,...B[spec.type],...spec};
     map={width:1280,groundY:570,platforms:[]};
     p.x=100;p.y=570;p.vy=0;p.vx=0;p.grounded=true;p.dropPlatform=null;resetJump(p);clearDashEffects(dashVisual);p.dashTime=0;jumpReady.hidden=true;p.hp=Math.min(C.maxHP,p.hp+d.entryHeal);p.inv=1;
-    cam=0;pending=null;fx=[];p.attackAnim=0;
+    cam=0;pending=null;fx=[];p.attackAnim=0;cool=0;
     boss={...d,x:920,y:570,maxHP:d.hp,garbageId:d.phases[0],dir:-1,cd:1.25,activeAttack:null,nextRegular:'normal',ultimateUsed:false,hurtTime:0};
     heals=[];chests=[];hud();
   }
-  function attack(){
-    const id=level.weapons[wi],w=W[id];
-    if(cool>0||p.attackAnim>0)return;
-    const ranged=w.attackType==='projectile',duration=ranged?.6:.42;
+  function attack(index){
+    if(cool>0||p.attackAnim>0||paused||stopped||victoryDelay>0)return;
+    wi=index;const id=level.weapons[wi],w=W[id];hud();
+    const ranged=['projectile','boomerang'].includes(w.attackType),duration=ranged?.6:w.attackType==='thrust'?.48:.42;
     cool=Math.max(duration,w.cooldown/1000);p.attackAnim=duration;p.attackKind=ranged?'skill':'attack';p.attackDir=p.dir;p.anim=p.attackKind;p.animTime=0;
-    sfx(ranged?'skill':'attack');pending={id,w,skill:false,dir:p.dir,delay:ranged?.23:.15,phase};
+    sfx(ranged?'skill':'attack');pending={id,w,skill:false,dir:p.dir,delay:ranged?.23:w.attackType==='thrust'?.10:.15,phase};
   }
   function releaseAttack(a){
-    const {id,w,skill,dir}=a,range=w.range*(skill?1.18:1);
-    const targets=(phase==='small'?enemies:[boss]).filter(e=>e&&e.hp>0&&Math.abs(e.y-p.y)<(phase==='boss'?118:88)&&Math.abs(e.x-p.x)<=range&&(e.x-p.x)*dir>=-15).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
-    const target=targets[0];
-    const projectile=w.attackType==='projectile';
-    const duration=projectile?Math.max(.16,Math.min(.34,(target?Math.abs(target.x-p.x):range)/900)):.28;
-    fx.push(attackEffect({x:p.x+dir*28,y:p.y-(p.crouch?28:46),dir,category:G[w.garbageId].category,range,skill,projectile,duration,target}));
-    if(target)fx.push({kind:'pendingHit',target,id,skill,phase,ttl:projectile?duration*.8:.045});
+    const {id,w,skill,dir}=a,ranged=w.attackType==='projectile';
+    const x=p.x+dir*27,y=p.y-(p.crouch?27:47);
+    if(w.attackType==='boomerang')fx.push({kind:'boomerang',id,skill,dir,phase,x,prevX:x,y,prevY:y,originY:y,radius:23,range:w.range,travel:0,speed:650,elapsed:0,ttl:1.65,returning:false,hitSet:new Set()});
+    else if(ranged)fx.push({kind:'physicalProjectile',id,skill,dir,phase,x,prevX:x,y,radius:26,range:w.range,travel:0,speed:850,elapsed:0,ttl:w.range/850+.02});
+    else fx.push({kind:w.attackType==='thrust'?'thrust':'physicalMelee',id,skill,dir,phase,x:p.x+dir*17,y,range:w.range,duration:w.attackType==='thrust'?.36:.28,ttl:w.attackType==='thrust'?.36:.28,elapsed:0,hitSet:new Set()});
   }
   function resolveHit(f){
     const t=f.target;if(!t||t.hp<=0||phase!==f.phase)return;
-    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:phase==='boss'});if(phase==='boss')boss.hurtTime=.24;else if(level.id===2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
+    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:true});if(phase==='boss')boss.hurtTime=.24;else if(level.id===2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
     fx.push(impactEffect(t.x,t.y-(phase==='boss'?86:42),f.skill));
     fx.push(damageNumber(t.x,t.y-(phase==='boss'?220:112),before-t.hp,r.correct));
-    if(t.hp===0){sfx('defeat');score+=phase==='small'?C.score.monster:C.score.boss;hud();if(phase==='boss'){victoryDelay=.85;resetJump(p);p.dashTime=0;clearDashEffects(dashVisual);jumpReady.hidden=true;boss.activeAttack=null;pending=null;clearInput();return}}else if(phase==='boss'){const index=Math.min(boss.phases.length-1,Math.floor((1-boss.hp/boss.maxHP)*boss.phases.length));boss.garbageId=boss.phases[index];hud()}
+    if(t.hp===0){sfx('defeat');score+=phase==='small'?C.score.monster:C.score.boss;hud();if(phase==='boss'){victoryDelay=.85;resetJump(p);p.dashTime=0;clearDashEffects(dashVisual);jumpReady.hidden=true;boss.activeAttack=null;pending=null;clearInput();return}}else if(phase==='boss'){const index=Math.min(boss.phases.length-1,Math.floor((1-boss.hp/boss.maxHP)*boss.phases.length));const next=boss.phases[index];if(next!==boss.garbageId){boss.previousForm=boss.garbageId;boss.garbageId=next;boss.transformTime=.85;boss.activeAttack=null;boss.cd=1.0;sfx('bossWarn')}hud()}
   }
   function hurt(n){const damage=applyPlayerDamage(p,n,C);if(!damage)return;sfx('hurt');fx.push(damageNumber(p.x,p.y-118,damage,false,true));hud();if(!p.hp){stopped=true;setChrome({onHome:callbacks.exit,onRecord:callbacks.records,onPause:null,pauseEnabled:false});callbacks.lose(score)}}
 
@@ -149,7 +149,7 @@ export function battle(level,callbacks){
     jumpReady.hidden=!(protectedNow||boost);
     jumpReady.setAttribute('data-invincible',String(protectedNow));
     if(jumpReady.hidden)return;
-    const label=p.extraJump?(p.jumpStarted?'再按 C / ↑：二段跳':'二段跳就緒'):'二段跳已使用';
+    const label=p.extraJump?(p.jumpStarted?'再按 空白鍵 / ↑：二段跳':'二段跳就緒'):'二段跳已使用';
     const value=protectedNow?'衝刺無敵'+(boost?' · '+label:''):`${label} · ${p.dashBoost.toFixed(1)}s`;
     if(jumpReady.textContent!==value)jumpReady.textContent=value;
     jumpReady.setAttribute('data-used',String(!p.extraJump));
@@ -157,36 +157,34 @@ export function battle(level,callbacks){
   }
 
   function step(dt){
-    worldTime+=dt;if(pressed.has('Escape')){pause();return}
+    worldTime+=dt;
     if(victoryDelay>0){
       victoryDelay-=dt;p.attackAnim=Math.max(0,p.attackAnim-dt);p.vx=0;animate(p,dt);
       fx=fx.filter(f=>f.kind!=='pendingHit'&&(f.ttl-=dt)>0);for(const f of fx)if(f.kind)f.elapsed+=dt;
       if(victoryDelay<=0){stopped=true;callbacks.win(score)}return;
     }
-    for(let i=0;i<level.weapons.length;i++)if(pressed.has('Digit'+(i+1))||pressed.has('Numpad'+(i+1))){if(wi!==i){wi=i;sfx('switch');hud()}}
     cool=Math.max(0,cool-dt);p.inv=Math.max(0,p.inv-dt);p.attackAnim=Math.max(0,p.attackAnim-dt);p.hurtAnim=Math.max(0,p.hurtAnim-dt);p.dashTime=Math.max(0,p.dashTime-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);
     const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));if(dir)p.dir=dir;
     const downHeld=keys.has('ArrowDown');p.crouch=p.grounded&&downHeld;
     updateJump(p,map,dt,{jumpPressed:consumeJumpPress(),downHeld,dashPressed:pressed.has('KeyZ')},C,sfx);
     const target=dir*(p.crouch?C.crouchSpeed:C.speed),rate=dir?(p.grounded?C.acceleration:C.airAcceleration):C.deceleration;
     p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);if(p.dashTime>0)p.vx=p.dir*C.dash;p.x=clamp(p.x+p.vx*dt,20,map.width-20);
-    const wasGrounded=p.grounded,old=p.y;applyJumpCut(p,keys.has('KeyC')||keys.has('ArrowUp'),C);p.vy=Math.min(C.fallMax,p.vy+C.gravity*dt);p.y+=p.vy*dt;p.grounded=false;land(p,old,map);if(p.y>map.groundY){p.y=map.groundY;p.vy=0;p.grounded=true}afterLanding(p,wasGrounded);updateDashStatus();
+    const wasGrounded=p.grounded,old=p.y;applyJumpCut(p,keys.has('Space')||keys.has('ArrowUp'),C);p.vy=Math.min(C.fallMax,p.vy+C.gravity*dt);p.y+=p.vy*dt;p.grounded=false;land(p,old,map);if(p.y>map.groundY){p.y=map.groundY;p.vy=0;p.grounded=true}afterLanding(p,wasGrounded);updateDashStatus();
     if(pending){pending.delay-=dt;if(pending.delay<=0){const a=pending;pending=null;if(a.phase===phase)releaseAttack(a)}}
-    if(keys.has('KeyX'))attack();if(stopped)return;
+    if(pressed.has('KeyA')||keys.has('KeyA'))attack(0);else if(pressed.has('KeyS')||keys.has('KeyS'))attack(1);if(stopped)return;
 
     if(phase==='small'){
       for(const e of enemies){
-        if(e.hp<=0)continue;const oldX=e.x;e.hurtTime=Math.max(0,(e.hurtTime||0)-dt);const plat=e.platform<0?{x:0,width:map.width}:map.platforms[e.platform];const spread=e.patrolRange??(e.platform<0?100:65);
-        let next=e.home+Math.sin(worldTime*(e.speed/65)+e.seed)*spread;if(e.ai==='chase'&&Math.abs(e.x-p.x)<180&&Math.abs(e.y-p.y)<55)next=e.x+Math.sign(p.x-e.x)*e.speed*dt;next=clamp(next,plat.x+22,plat.x+plat.width-22);
-        if(!enemies.some(o=>o!==e&&o.hp>0&&Math.abs(o.y-e.y)<10&&Math.abs(o.x-next)<(e.spacing??76)))e.x=next;
-        e.visualSpeed=(e.x-oldX)/dt;if(Math.abs(e.visualSpeed)>3)e.visualDir=Math.sign(e.visualSpeed);
-        if(near(p,e,42,p.crouch?30:44))hurt(e.damage);if(stopped)return;
+        if(e.hp<=0)continue;e.hurtTime=Math.max(0,(e.hurtTime||0)-dt);
+        updateRoamer(e,p,enemies,map,dt);
+        if(playerContact(p,e))hurt(e.damage);if(stopped)return;
       }
       for(const h of heals)if(!h.used&&p.hp<C.maxHP&&near(p,h)){p.hp=Math.min(C.maxHP,p.hp+h.amount);h.used=true;sfx('heal');hud()}
       for(const ch of chests)if(!ch.used&&near(p,ch)){quiz(ch);break}
       if(!paused&&enemies.every(e=>e.hp<=0)&&p.x>map.width-110)startBoss();
     }else{
-      updateBoss(boss,p,dt,{warn:()=>sfx('bossWarn'),fire:(a,didHit)=>{sfx('bossAttack');fx.push(bossAttackEffect(boss,a));if(didHit)hurt(a.damage)}});
+      if(boss.transformTime>0){boss.transformTime=Math.max(0,boss.transformTime-dt);boss.moving=false;boss.activeAttack=null;}else updateBoss(boss,p,dt,{warn:()=>sfx('bossWarn'),fire:(a,didHit)=>{sfx('bossAttack');fx.push(bossAttackEffect(boss,a));if(didHit)hurt(a.damage)}});
+      if(boss.hp>0&&playerContact(p,boss,true))hurt(boss.contactDamage??(level.id===2?9:8));
       if(stopped)return;
     }
     stepSound=Math.max(0,stepSound-dt);if(p.grounded&&!p.crouch&&p.dashTime<=0&&Math.abs(p.vx)>80&&stepSound===0){sfx('step');stepSound=.28}animate(p,dt);updateDashEffects(dashVisual,p,dt,C.dashVisual);
@@ -194,7 +192,24 @@ export function battle(level,callbacks){
     const current=fx;fx=[];
     for(const f of current){
       f.ttl-=dt;
-      if(f.kind==='pendingHit'){if(f.ttl<=0)resolveHit(f);else fx.push(f);if(stopped)return}
+      if(['physicalProjectile','physicalMelee','boomerang','thrust'].includes(f.kind)){
+        if(f.phase!==phase||victoryDelay>0)continue;
+        f.prevElapsed=f.elapsed;f.elapsed+=dt;
+        const candidates=(phase==='small'?enemies:[boss]).filter(e=>e&&e.hp>0);
+        if(f.kind==='boomerang'){
+          const caught=advanceBoomerang(f,p,dt);for(const target of candidates)if(!f.hitSet.has(target)&&boomerangTouches(f,target,phase==='boss')){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
+          if(!caught&&f.ttl>0&&victoryDelay<=0)fx.push(f);
+        }else if(f.kind==='physicalProjectile'){
+          f.prevX=f.x;const distance=Math.min(f.speed*dt,f.range-f.travel);f.x+=distance*f.dir;f.travel+=distance;
+          const target=candidates.filter(e=>projectileTouches(f,e,phase==='boss')).sort((a,b)=>Math.abs(a.x-f.prevX)-Math.abs(b.x-f.prevX))[0];
+          if(target){resolveHit({...f,target});if(stopped)return;}else if(f.travel<f.range&&f.ttl>0)fx.push(f);
+        }else{
+          // The strike follows the hero's hand; each touched enemy is damaged once.
+          if(f.kind==='thrust'){const grip=thrustGrip(p,f.dir,f.elapsed,f.duration);f.x=grip.x;f.y=grip.y;f.lunge=grip.lunge;}else{f.x=p.x+f.dir*17;f.y=p.y-(p.crouch?27:47);}
+          for(const target of candidates)if(!f.hitSet.has(target)&&(f.kind==='thrust'?thrustTouches(f,target,phase==='boss'):meleeTouches(f,target,phase==='boss'))){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
+          if(f.ttl>0)fx.push(f);
+        }
+      }else if(f.kind==='pendingHit'){if(f.ttl<=0)resolveHit(f);else fx.push(f);if(stopped)return}
       else if(f.ttl>0){if(f.kind)f.elapsed+=dt;fx.push(f)}
     }
   }
@@ -212,14 +227,23 @@ export function battle(level,callbacks){
     for(const ch of chests)if(!ch.used)paintChest(ctx,ch.x,ch.y,worldTime);
     if(phase==='small'){
       paintPortal(ctx,map.width-55,map.groundY,enemies.every(e=>e.hp<=0),worldTime);
-      for(const e of enemies)if(e.hp>0){const bob=e.ai==='jump'?Math.abs(Math.sin(worldTime*3.3+e.seed))*8:Math.sin(worldTime*4+e.seed)*1.6;shadow(ctx,e.x,e.y,53);if(level.id!==2||!drawStage02Monster(ctx,e,worldTime,bob))drawEntity(getMonsterImage(e.type),e.x,e.y-bob,92);bar(e.x-28,e.y-88-bob,56,e.hp/e.maxHP);ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=3;text(G[e.garbageId].name,e.x,e.y-99-bob,14);ctx.restore()}
+      for(const e of enemies)if(e.hp>0){const bob=Math.abs(e.visualSpeed||0)>3?Math.abs(Math.sin(worldTime*8+e.seed))*5:Math.sin(worldTime*3+e.seed)*1.5;shadow(ctx,e.x,e.y,53);if(level.id!==2||!drawStage02Monster(ctx,e,worldTime,bob)){ctx.save();ctx.translate(e.x,e.y-bob);ctx.scale(e.visualDir===1?-1:1,1);drawEntity(getMonsterImage(e.type),0,0,92);ctx.restore()};bar(e.x-28,e.y-88-bob,56,e.hp/e.maxHP);ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=3;text(G[e.garbageId].name,e.x,e.y-99-bob,14);ctx.restore()}
     }else{
       shadow(ctx,boss.x,boss.y,160);
       const a=boss.activeAttack;if(a?.stage==='windup'){const center=a.type==='ultimate'?boss.x:boss.x+a.dir*(a.range-22)/2;const radius=a.type==='ultimate'?a.range:(a.range+22)/2;paintDanger(ctx,center,boss.y,radius,worldTime);text('！'+a.name,boss.x,boss.y-270,22,'#fff1bd')}
-      drawBoss(ctx,boss,worldTime);
+      drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 回收'),boss.x,boss.y-268,25,'#ffe18d');
     }
-    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p);ctx.restore();
-    for(const f of fx){if(f.kind==='damageNumber')continue;if(f.kind==='bossAttackSprite'){drawBossEffect(ctx,f);continue;}if(f.kind==='attackSprite'||f.kind==='impactSprite'||f.kind==='bossPaperWave')drawEffect(ctx,f);else if(!f.kind)text(f.text,f.x,f.y-(1-f.ttl)*12,18,f.color)}
+    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust');if(thrust)drawThrust(ctx,thrust);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust});ctx.restore();
+    for(const f of fx){
+      if(f.kind==='damageNumber')continue;
+      if(f.kind==='boomerang'){drawBoomerang(ctx,f);continue;}
+      if(f.kind==='thrust')continue;
+      if(f.kind==='physicalProjectile'){drawThrown(ctx,f);continue;}
+      if(f.kind==='physicalMelee'){drawSwing(ctx,f);continue;}
+      if(f.kind==='bossAttackSprite'){drawBossEffect(ctx,f);continue;}
+      if(f.kind==='attackSprite'||f.kind==='impactSprite'||f.kind==='bossPaperWave')drawEffect(ctx,f);
+      else if(!f.kind)text(f.text,f.x,f.y-(1-f.ttl)*12,18,f.color);
+    }
     for(const f of fx)if(f.kind==='damageNumber')drawDamageNumber(ctx,f);
     ctx.restore();
   }
