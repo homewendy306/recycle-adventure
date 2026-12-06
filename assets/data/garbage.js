@@ -1,5 +1,5 @@
 export const GARBAGE = {
-  receipt:{name:"感熱紙發票",category:"general",icon:"🧾",description:"本遊戲將感熱紙發票歸入一般垃圾；其他紙質發票依當地規定分類。",image:"assets/img/garbage/receipt.svg"},
+  receipt:{name:"統一發票（感熱紙）",category:"general",icon:"🧾",description:"本遊戲將感熱紙發票歸入一般垃圾；其他紙質發票依當地規定分類。",image:"assets/img/garbage/receipt.svg"},
   "newspaper": {
     "name": "報紙",
     "category": "paper",
@@ -158,21 +158,21 @@ export const GARBAGE = {
     "name": "清潔紙餐盒",
     "category": "paperContainer",
     "icon": "🍱",
-    "description": "清潔紙餐盒：紙容器。清除食物殘渣及內容物，依紙容器規定回收。",
+    "description": "清潔紙餐盒：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。",
     "image": "assets/img/garbage/lunch.svg"
   },
   "paperCup": {
     "name": "清潔紙杯",
     "category": "paperContainer",
     "icon": "🥤",
-    "description": "清潔紙杯：紙容器。清除食物殘渣及內容物，依紙容器規定回收。",
+    "description": "清潔紙杯：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。",
     "image": "assets/img/garbage/paperCup.svg"
   },
   "paperBowl": {
     "name": "清潔紙碗",
     "category": "paperContainer",
     "icon": "🥣",
-    "description": "清潔紙碗：紙容器。清除食物殘渣及內容物，依紙容器規定回收。",
+    "description": "清潔紙碗：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。",
     "image": "assets/img/garbage/paperBowl.svg"
   }
 };

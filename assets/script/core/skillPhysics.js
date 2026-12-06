@@ -52,4 +52,4 @@ export function thrustReach(f){const t=clamp(f.elapsed/f.duration,0,1);return f.
 export function thrustTouches(f,e,boss=false){const b=bodyBox(e,boss),pad=13;const reach=Math.max(thrustReach(f),thrustReach({...f,elapsed:f.prevElapsed??f.elapsed}));return segmentBox(f.x,f.y,f.dir*reach,0,{l:b.l-pad,r:b.r+pad,t:b.t-pad,b:b.b+pad});}
 
 // Anchor matches the dedicated 128px forward-punch sprite: fist at (115,77).
-export function thrustGrip(p,dir,elapsed,duration){const q=clamp(elapsed/duration,0,1),lunge=7*Math.sin(Math.PI*q);return {x:p.x+dir*(48+lunge),y:p.y-39,lunge};}
+export function thrustGrip(p,dir,elapsed,duration){const q=clamp(elapsed/duration,0,1),lunge=16*Math.sin(Math.PI*q);return {x:p.x+dir*(44+lunge),y:p.y-40,lunge};}

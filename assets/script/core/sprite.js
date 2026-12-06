@@ -18,7 +18,7 @@ function getRedAtlas(){
   redAtlas=canvas;return redAtlas;
 }
 export function drawHero(ctx,p,{red=false,thrust=null}={}){
-  if(thrust&&!red&&thrustPose.complete&&thrustPose.naturalWidth){ctx.save();ctx.translate(p.x+thrust.dir*(thrust.lunge||0),p.y);ctx.scale(thrust.dir,1);ctx.drawImage(thrustPose,-CELL*.5*SCALE,-CELL*.92*SCALE,CELL*SCALE,CELL*SCALE);ctx.restore();return;}
+  if(thrust&&!red&&thrustPose.complete&&thrustPose.naturalWidth){ctx.save();ctx.translate(p.x+thrust.dir*((thrust.lunge||0)+10),p.y);ctx.scale(thrust.dir,1);ctx.drawImage(thrustPose,-CELL*.5*SCALE,-CELL*.92*SCALE,CELL*SCALE,CELL*SCALE);ctx.restore();return;}
 
   const state=p.anim||'idle';
   const [row,n,fps]=CLIPS[state];

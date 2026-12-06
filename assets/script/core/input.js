@@ -9,7 +9,7 @@ export function consumeJumpPress(){
 const activeOverlay=()=>document.querySelector('.overlay:not([hidden]),.overlay-root:not([hidden])')?.classList;
 function down(code){if(!keys.has(code)){pressed.add(code);if(code==='Space'||code==='ArrowUp')jumpEdges=Math.min(2,jumpEdges+1);}keys.add(code)}
 function release(code){if(!physical.has(code)&&![...touch.values()].includes(code))keys.delete(code)}
-addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select')||activeOverlay())return;if(!(['ArrowDown','ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyS','KeyZ'].includes(e.code)||/^(Digit|Numpad)[1-7]$/.test(e.code)))return;e.preventDefault();if(e.repeat&&!physical.has(e.code))return;physical.add(e.code);down(e.code)});
+addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select')||activeOverlay())return;if(!(['ArrowDown','ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyS','ShiftLeft','ShiftRight'].includes(e.code)||/^(Digit|Numpad)[1-7]$/.test(e.code)))return;e.preventDefault();if(e.repeat&&!physical.has(e.code))return;physical.add(e.code);down(e.code)});
 addEventListener('keyup',e=>{physical.delete(e.code);release(e.code)});addEventListener('blur',clearInput);
 export function touchDown(id,code){if(activeOverlay())return false;if(touch.has(id))touchUp(id);touch.set(id,code);down(code);return true}
 export function touchUp(id){const code=touch.get(id);touch.delete(id);if(code)release(code)}

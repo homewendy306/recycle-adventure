@@ -17,7 +17,7 @@ export function sorting(level,score,done,onComplete){
   const power=POWERS.find(p=>p.id===level.id);
 
   show(`
-  <section class="sorting-stage sorting-stage-minimal">
+  <section class="sorting-stage sorting-stage-minimal" data-power="${level.id===1?'paper':'plastic'}">
     <div class="sorting-bg" style="background-image:url('${level.background}')"></div>
     <div class="sorting-overlay"></div>
 
@@ -52,7 +52,7 @@ export function sorting(level,score,done,onComplete){
         <div class="sorting-clear-sub">MISSION COMPLETE</div>
         <div class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</div>
         <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
-        <div class="clear-power reward-feature reward-feature-showcase" id="clearPower" hidden><div class="reward-jewel"><span class="reward-orbit"></span><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span><strong class="reward-ribbon">${power?.name||'回收之力'}</strong></div><div class="reward-description"><small id="clearPowerLabel"></small><strong>${power?.name||'回收之力'}</strong><p>${level.id===1?'讓紙張重獲新生。':'讓塑膠資源循環再生。'}</p></div></div>
+        <div class="clear-power reward-feature reward-feature-showcase" id="clearPower" hidden><div class="reward-jewel"><span class="reward-orbit"></span><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span><strong class="reward-ribbon">${power?.name||'資源回收之力'}</strong></div><div class="reward-description"><small id="clearPowerLabel"></small><strong>${power?.name||'資源回收之力'}</strong><p>${level.id===1?'讓紙張化作閃耀的資源回收之力。':'讓塑膠化作閃耀的資源回收之力。'}</p></div></div>
         <button id="finishStageBtn" class="primary-btn">查看成績</button>
       </div>
     </div>
@@ -82,7 +82,7 @@ export function sorting(level,score,done,onComplete){
     clearEarned.textContent = `+${earned}`;
     if(reward){
       stage.querySelector('#clearPower').hidden=false;
-      stage.querySelector('#clearPowerLabel').textContent=reward.first?'獲得回收之力！':'已收藏 · 本次不重複獲得';
+      stage.querySelector('#clearPowerLabel').textContent=reward.first?'獲得資源回收之力！':'已收藏 · 本次不重複獲得';
     }
     clearEl.hidden=false;
     requestAnimationFrame(()=>{if(active)clearEl.classList.add('show')});

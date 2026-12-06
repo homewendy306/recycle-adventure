@@ -24,14 +24,32 @@ export async function toggleFullscreen(){
   }catch{notice('此瀏覽器未允許全螢幕。電腦可試用 F11；手機建議橫向遊玩。');refresh()}
 }
 let autoAttempted=false;
+async function tryEnterFullscreen(showNotice=false){
+  if(isFullscreen())return true;
+  try{
+    const root=document.documentElement,request=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!request)throw new Error('fullscreen unsupported');
+    await request.call(root);
+    refresh();
+    return true;
+  }catch(err){
+    refresh();
+    if(showNotice)notice('瀏覽器尚未允許自動全螢幕，可再點一下畫面或按全螢幕按鈕。');
+    return false;
+  }
+}
 export function initFullscreen(auto=false){
   const b=document.getElementById('btnFullscreen');if(b)b.onclick=toggleFullscreen;
   document.addEventListener('fullscreenchange',refresh);document.addEventListener('webkitfullscreenchange',refresh);
   if(auto){
-    // Native fullscreen requires a trusted gesture on most browsers.
-    const enter=async()=>{if(autoAttempted||isFullscreen())return;autoAttempted=true;await toggleFullscreen()};
-    const first=e=>{if(e.code==='Escape'||e.target?.closest?.('#btnFullscreen,#homeFullscreen')){autoAttempted=true;return}enter()};
+    const enter=async(showNotice=false)=>{if(autoAttempted||isFullscreen())return;autoAttempted=true;const ok=await tryEnterFullscreen(showNotice);if(!ok)autoAttempted=false;};
+    const immediate=()=>enter(false);
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',immediate,{once:true});else setTimeout(immediate,0);
+    window.addEventListener('pageshow',()=>{if(!isFullscreen())enter(false)},{once:true});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!isFullscreen())enter(false)},{once:true});
+    const first=e=>{if(e.code==='Escape'||e.target?.closest?.('#btnFullscreen,#homeFullscreen')){autoAttempted=true;return}enter(true)};
     document.addEventListener('click',first,{capture:true,once:true});
+    document.addEventListener('touchstart',first,{capture:true,once:true,passive:true});
     document.addEventListener('keydown',first,{capture:true,once:true});
     document.addEventListener('keydown',e=>{if(e.code==='Escape'){autoAttempted=true;if(isFullscreen()){e.preventDefault();e.stopImmediatePropagation();const exit=document.exitFullscreen||document.webkitExitFullscreen;exit?.call(document)}}},true);
   }

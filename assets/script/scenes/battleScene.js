@@ -64,17 +64,17 @@ export function battle(level,callbacks){
       const weak=document.getElementById('bossWeak');
       const recommended=level.weapons.map((id,i)=>({id,i})).filter(({id})=>G[W[id].garbageId].category===cat);
       const chosen=recommended.find(({i})=>i===wi)||recommended[0];
-      const rec=recommended.map(({i})=>`${i===0?'A 回收':'S 一般垃圾'}`).join(' / ');
+      const rec=recommended.map(({i})=>`${i===0?'A 資源回收':'S 一般垃圾'}`).join(' / ');
       document.getElementById('bossCategory').textContent=`當前：${CAT[cat].name}`;
       document.getElementById('bossKey').textContent=chosen?(chosen.i===0?'A':'S'):'—';
       const icon=document.getElementById('bossWeaponImage');icon.hidden=!chosen;if(chosen)icon.src=`assets/img/garbage/${chosen.id}.svg`;
-      document.getElementById('bossWeaponName').textContent=chosen?(chosen.i===0?'回收':'一般垃圾'):'任意技能';
+      document.getElementById('bossWeaponName').textContent=chosen?(chosen.i===0?'資源回收':'一般垃圾'):'任意技能';
       weak.setAttribute('data-match',String(recommended.some(({i})=>i===wi)));weak.style.setProperty?.('--category-color',CAT[cat].color);
       weak.setAttribute('aria-label',`當前屬性 ${CAT[cat].name}，推薦技能 ${rec}`);
       document.getElementById('bossStatus').textContent=boss.hp/boss.maxHP<=(boss.ultimateThreshold??.2)?'危險 · 殘血階段':'';
       document.getElementById('bossHP').textContent=`${boss.hp} / ${boss.maxHP}`;document.getElementById('bossFill').style.width=(boss.hp/boss.maxHP*100)+'%';
     }
-    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?'突刺':w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
+    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'資源回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?'突刺':w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
     weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{attack(+b.dataset.w);b.blur?.()});
   }
   hud();
@@ -166,7 +166,7 @@ export function battle(level,callbacks){
     cool=Math.max(0,cool-dt);p.inv=Math.max(0,p.inv-dt);p.attackAnim=Math.max(0,p.attackAnim-dt);p.hurtAnim=Math.max(0,p.hurtAnim-dt);p.dashTime=Math.max(0,p.dashTime-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);
     const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));if(dir)p.dir=dir;
     const downHeld=keys.has('ArrowDown');p.crouch=p.grounded&&downHeld;
-    updateJump(p,map,dt,{jumpPressed:consumeJumpPress(),downHeld,dashPressed:pressed.has('KeyZ')},C,sfx);
+    updateJump(p,map,dt,{jumpPressed:consumeJumpPress(),downHeld,dashPressed:pressed.has('ShiftLeft')||pressed.has('ShiftRight')},C,sfx);
     const target=dir*(p.crouch?C.crouchSpeed:C.speed),rate=dir?(p.grounded?C.acceleration:C.airAcceleration):C.deceleration;
     p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);if(p.dashTime>0)p.vx=p.dir*C.dash;p.x=clamp(p.x+p.vx*dt,20,map.width-20);
     const wasGrounded=p.grounded,old=p.y;applyJumpCut(p,keys.has('Space')||keys.has('ArrowUp'),C);p.vy=Math.min(C.fallMax,p.vy+C.gravity*dt);p.y+=p.vy*dt;p.grounded=false;land(p,old,map);if(p.y>map.groundY){p.y=map.groundY;p.vy=0;p.grounded=true}afterLanding(p,wasGrounded);updateDashStatus();
@@ -231,7 +231,7 @@ export function battle(level,callbacks){
     }else{
       shadow(ctx,boss.x,boss.y,160);
       const a=boss.activeAttack;if(a?.stage==='windup'){const center=a.type==='ultimate'?boss.x:boss.x+a.dir*(a.range-22)/2;const radius=a.type==='ultimate'?a.range:(a.range+22)/2;paintDanger(ctx,center,boss.y,radius,worldTime);text('！'+a.name,boss.x,boss.y-270,22,'#fff1bd')}
-      drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 回收'),boss.x,boss.y-268,25,'#ffe18d');
+      drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 資源回收'),boss.x,boss.y-268,25,'#ffe18d');
     }
     shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust');if(thrust)drawThrust(ctx,thrust);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust});ctx.restore();
     for(const f of fx){

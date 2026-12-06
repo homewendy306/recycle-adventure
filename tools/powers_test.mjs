@@ -10,11 +10,8 @@ for(const order of [[1,2],[2,1]]){
  assert.equal(record(order[0],900).first,true);assert.equal(collection().count,1);assert.equal(claimFinal(),false);
  assert.equal(record(order[0],800).first,false);assert.equal(load()[order[0]].highScore,900);assert.equal(collection().count,1);
  assert.equal(record(order[1],1100).first,true);assert.equal(collection().count,2);assert.equal(collection().ready,true);assert.equal(collection().final,false);
- assert.equal(claimFinal(),true);assert.equal(collection().final,true);assert.equal(JSON.parse(store.get(CONFIG.saveKey)).finalPower,true);
+ assert.equal(claimFinal(),true);assert.equal(collection().final,true);assert.equal(load().finalPower,true);assert.equal(store.has(CONFIG.saveKey),false);
  record(order[1],2000);assert.equal(collection().count,2);assert.equal(collection().final,true);
 }
 assert.throws(()=>record(3,0));
-store.set(CONFIG.saveKey,JSON.stringify({1:{cleared:true,highScore:700},3:{cleared:true,highScore:100}}));assert.deepEqual(collection().owned,[1]);assert.equal(claimFinal(),false);
-record(2,100);assert.equal(claimFinal(),true);
-store.set(CONFIG.saveKey,JSON.stringify({finalPower:true}));assert.equal(collection().final,false);
-console.log('PASS: two MVP slots, both stage orders, duplicate prevention, high score, old save, final gate and persistence');
+assert.equal(newGame(),true);store.set(CONFIG.saveKey,JSON.stringify({1:{cleared:true,highScore:700},3:{cleared:true,highScore:100}}));assert.deepEqual(collection().owned,[]);assert.equal(claimFinal(),false);record(1,700);record(2,100);assert.equal(claimFinal(),true);console.log('PASS: both stage orders, duplicate prevention, high scores, page-only progress and final gate');

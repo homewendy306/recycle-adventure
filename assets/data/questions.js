@@ -1,5 +1,5 @@
 export const QUESTIONS = [
-  {id:"q_bottle_clean",category:"plastic",question:"回收寶特瓶前，應先做什麼？",options:["留下飲料","倒空內容物，必要時清潔","混入廚餘","丟進紙類桶"],answer:1,explanation:"回收前先倒空內容物，必要時清潔。"},
+  {id:"q_bottle_clean",category:"plastic",question:"資源回收寶特瓶前，應先做什麼？",options:["留下飲料","倒空內容物，必要時清潔","混入廚餘","丟進紙類桶"],answer:1,explanation:"資源回收前先倒空內容物，必要時清潔。"},
   {
     "id": "q_newspaper",
     "category": "paper",
@@ -297,7 +297,7 @@ export const QUESTIONS = [
       "紙類"
     ],
     "answer": 2,
-    "explanation": "清潔紙餐盒：紙容器。清除食物殘渣及內容物，依紙容器規定回收。"
+    "explanation": "清潔紙餐盒：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。"
   },
   {
     "id": "q_paperCup",
@@ -310,7 +310,7 @@ export const QUESTIONS = [
       "一般垃圾"
     ],
     "answer": 1,
-    "explanation": "清潔紙杯：紙容器。清除食物殘渣及內容物，依紙容器規定回收。"
+    "explanation": "清潔紙杯：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。"
   },
   {
     "id": "q_paperBowl",
@@ -323,12 +323,12 @@ export const QUESTIONS = [
       "塑膠容器"
     ],
     "answer": 0,
-    "explanation": "清潔紙碗：紙容器。清除食物殘渣及內容物，依紙容器規定回收。"
+    "explanation": "清潔紙碗：紙容器。清除食物殘渣及內容物，依紙容器規定資源回收。"
   },
   {
     "id": "extra_plastic",
     "category": "plastic",
-    "question": "空寶特瓶回收前應先做什麼？",
+    "question": "空寶特瓶資源回收前應先做什麼？",
     "options": [
       "倒空內容物",
       "裝滿飲料",
@@ -343,10 +343,10 @@ export const QUESTIONS = [
     "category": "paperContainer",
     "question": "吃完便當後應如何處理紙餐盒？",
     "options": [
-      "連剩飯一起回收",
-      "去除食物殘渣後依規定回收",
+      "連剩飯一起資源回收",
+      "去除食物殘渣後依規定資源回收",
       "混入玻璃",
-      "連筷子一起回收"
+      "連筷子一起資源回收"
     ],
     "answer": 1,
     "explanation": "食物殘渣、餐具與容器應分開處理。"
@@ -354,7 +354,7 @@ export const QUESTIONS = [
   {
     "id": "extra_glass",
     "category": "glass",
-    "question": "陶瓷碗可以混入玻璃容器回收嗎？",
+    "question": "陶瓷碗可以混入玻璃容器資源回收嗎？",
     "options": [
       "可以",
       "不可以",
@@ -362,6 +362,6 @@ export const QUESTIONS = [
       "只要大小相同"
     ],
     "answer": 1,
-    "explanation": "陶瓷不可混入玻璃容器回收，依地方規定處理。"
+    "explanation": "陶瓷不可混入玻璃容器資源回收，依地方規定處理。"
   }
 ];

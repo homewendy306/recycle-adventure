@@ -15,6 +15,6 @@ const keyboard={};globalThis.addEventListener=(name,fn)=>keyboard[name]=fn;
 const {keys,pressed,touchDown,touchUp,clearInput}=await import('../assets/script/core/input.js');
 assert(touchDown(1,'ArrowDown'));assert(touchDown(2,'Space'));assert(keys.has('ArrowDown')&&keys.has('Space'));assert(pressed.has('Space'));touchUp(1);assert(!keys.has('ArrowDown')&&keys.has('Space'));touchUp(2);assert(!keys.has('Space'));
 keyboard.keydown({code:'ArrowLeft',preventDefault(){}});touchDown(3,'ArrowLeft');touchUp(3);assert(keys.has('ArrowLeft'));keyboard.keyup({code:'ArrowLeft'});assert(!keys.has('ArrowLeft'));touchDown(4,'KeyA');clearInput();assert.equal(keys.size,0);assert.equal(pressed.size,0);touchUp(4);assert.equal(keys.size,0);
-const {touchMarkup}=await import('../assets/script/core/touchControls.js');assert.match(touchMarkup(),/ArrowDown/);assert.match(touchMarkup(),/Space/);assert.match(touchMarkup(),/KeyZ/);
+const {touchMarkup}=await import('../assets/script/core/touchControls.js');assert.match(touchMarkup(),/ArrowDown/);assert.match(touchMarkup(),/Space/);assert.match(touchMarkup(),/ShiftLeft/);
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.match(html,/btnFullscreen/);const css=fs.readFileSync(new URL('../assets/style/index.css',import.meta.url),'utf8');assert.match(css,/aspect-ratio:1280\/710/);assert.match(css,/100dvh/);assert.match(css,/pointer:coarse/);
 console.log('PASS: fullscreen entry/exit, native change, rejected request fallback, multi-touch and keyboard ownership, cleanup, responsive CSS contract');
