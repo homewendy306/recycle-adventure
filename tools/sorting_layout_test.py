@@ -12,8 +12,9 @@ categories=(ROOT/'assets/data/categories.js').read_text().replace('export const'
 stage_id=int(os.getenv('STAGE_ID','1'))
 level=(ROOT/f'assets/levels/level{stage_id:02}.js').read_text().replace('export default','const level=',1)
 scene=re.sub(r'^import .*?;\n','',(ROOT/'assets/script/scenes/sortingScene.js').read_text(),flags=re.M).replace('export function','function',1)
-bin_art={c:'data:image/svg+xml;base64,'+base64.b64encode((ROOT/f'assets/img/ui/bin-{c}.svg').read_bytes()).decode() for c in ['paper','plastic','general']}
-scene='const binArtData='+json.dumps(bin_art)+';\n'+scene.replace('assets/img/ui/bin-${c}.svg','${binArtData[c]}')
+bin_art={c:'data:image/webp;base64,'+base64.b64encode((ROOT/f'assets/img/ui/bin-{c}-campus.webp').read_bytes()).decode() for c in ['paper','plastic','general']}
+item_art={f.stem:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (ROOT/'assets/img/sorting').glob('*.webp')}
+scene='const binArtData='+json.dumps(bin_art)+';const itemArtData='+json.dumps(item_art)+';\n'+scene.replace('${binImage(c)}','${binArtData[c]}').replace('${sortingItemImage(id)}','${itemArtData[id]}')
 result_source=(ROOT/'assets/script/main.js').read_text().split('function result(l,total,earned,reward){',1)[1].rsplit('home();',1)[0]
 result_source='function result(l,total,earned,reward){'+result_source
 powers=(ROOT/'assets/data/powers.js').read_text().replace('export const','const')
@@ -28,6 +29,7 @@ with sync_playwright() as p:
   page.set_content(html,wait_until='domcontentloaded');page.add_script_tag(content=script)
   root=box(page,'#screen'); chrome=box(page,'.topbar'); header=box(page,'.sorting-topbar-minimal'); feedback=box(page,'#feedback'); items=[x.bounding_box() for x in page.locator('.sorting-trash').all()];bins=[x.bounding_box() for x in page.locator('.sorting-bin').all()]
   assert len(items)==6 and len(bins)==2
+  page.wait_for_function("Array.from(document.querySelectorAll('.sorting-trash-art img')).every(img => img.complete && img.naturalWidth > 0 && img.src.startsWith('data:image/webp'))")
   assert chrome['y']+chrome['height']<=header['y']+1,(w,h,'chrome collision',chrome,header)
   assert max(x['y'] for x in items)-min(x['y'] for x in items)<1,(w,h,'items not a row')
   assert abs(bins[0]['y']-bins[1]['y'])<1 and max(x['y']+x['height'] for x in items)<min(x['y'] for x in bins),(w,h,'bin row')
@@ -48,14 +50,28 @@ with sync_playwright() as p:
    if item.count():item.click();page.locator('[data-cat="'+('general' if ident in general_ids else primary)+'"]').click()
   page.locator('#sortingClear').wait_for(state='visible'); assert page.locator('#sortingEarned').inner_text()=='500'
   page.wait_for_timeout(750)
+  root=box(page,'#screen'); clear=box(page,'#sortingClear'); chrome=box(page,'.topbar')
+  assert abs(clear['x'])<=1 and abs(clear['y'])<=1 and abs(clear['height']-h)<=1 and abs(clear['width']-w)<=1,(w,h,'clear is not full viewport',clear)
   assert inside(box(page,'.sorting-clear-card'),root),(w,h,'clear clipped')
-  for sel in ['.sorting-clear-overlay','#screen','html']:
+  for sel in ['.sorting-clear-title','.sorting-gem-feature figcaption','.sorting-clear-score']:
+   assert inside(box(page,sel),box(page,'#sortingClear .score-scroll')),(w,h,sel,'clear text clipped')
+  for sel in ['.sorting-clear-overlay','#sortingClear .score-scroll','#screen','html']:
    assert page.locator(sel).evaluate('(e)=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1'),(w,h,sel,'clear overflow')
-  assert inside(box(page,'#finishStageBtn'),root)
+  finish=box(page,'#finishStageBtn')
+  assert inside(finish,root) and finish['y']+finish['height']<=chrome['y']+1
+  assert finish['y']>=box(page,'.sorting-clear-score')['y']+box(page,'.sorting-clear-score')['height']-1
+  gem=box(page,'.sorting-gem-art')
+  assert gem['height']>=100 and gem['height']>box(page,'.sorting-clear-score')['height'],(w,h,'crystal too small',gem)
   page.locator('#finishStageBtn').click();assert page.evaluate('window.results')==[[1350,500]]
   result_root=box(page,'#screen'); chrome=box(page,'.topbar');card=box(page,'.stage-result-card')
-  assert inside(card,result_root) and card['y']>=chrome['y']+chrome['height']-1,(w,h,'result clipped or covered',card,result_root)
-  for sel in ['#screen','.stage-result','html']:
+  assert inside(card,result_root) and abs(result_root['height']-h)<=1 and abs(result_root['width']-w)<=1,(w,h,'result clipped or not full viewport',card,result_root)
+  content=box(page,'.result-full-grid')
+  for sel in ['.result-banner','.result-crystal .reward-ribbon','.result-score-board']:
+   assert inside(box(page,sel),box(page,'.result-full .score-scroll')),(w,h,sel,'result text clipped')
+  for sel in ['#resultPowers','#retry','#homeBtn2']:
+   action=box(page,sel)
+   assert action['y']>=content['y']+content['height']-1 and action['y']+action['height']<=chrome['y']+1,(w,h,sel,'result button misplaced',action,content)
+  for sel in ['#screen','.stage-result','.result-full .score-scroll','html']:
    assert page.locator(sel).evaluate('(e)=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1'),(w,h,sel,'result overflow')
   for sel in ['#retry','#homeBtn2']:assert inside(box(page,sel),card),(w,h,sel,'result button clipped')
   print('PASS',w,h,'bin gap, two rows, scoring, clear and result no overflow',flush=True);page.close()

@@ -34,7 +34,11 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.set_default_timeout(4500)
         page.set_content(html);page.add_script_tag(content='(()=>{'+script+';})();')
         page.locator('#rules').click();assert page.locator('.rules-dialog').is_visible();assert page.locator('.rules-skill').count()==2;assert page.locator('#back').inner_text()=='關閉';assert page.locator('.rules-intro').count()==0
-        assert page.locator('.rules-skill-art img').evaluate_all('(imgs)=>imgs.every(i=>i.complete && i.naturalWidth>0)');b=page.locator('#back').bounding_box();m=page.locator('.modal-card').bounding_box();print(w,h,'modal',m,'close',b,flush=True)
+        images=page.locator('.rules-skill img')
+        assert images.count()==2 and images.evaluate_all('(imgs)=>imgs.every(i=>i.complete && i.naturalWidth>0)')
+        skills=page.locator('.rules-skills').inner_text()
+        assert '第一關' not in skills and '第二關' not in skills
+        b=page.locator('#back').bounding_box();m=page.locator('.modal-card').bounding_box();print(w,h,'modal',m,'close',b,flush=True)
         assert b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w and b['y']+b['height']<=h, (w,h,b)
         if w==1366:page.screenshot(path='/mnt/data/v21_21_rules_preview.png')
         page.locator('#back').click();assert page.locator('#overlay').is_hidden();assert page.locator('#start').is_visible();page.close()

@@ -3,9 +3,9 @@ const W=1280,H=710;
 const rr=(c,x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
 const rect=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
 function gradient(c,x,y,x2,y2,stops){const g=c.createLinearGradient(x,y,x2,y2);for(const [p,s] of stops)g.addColorStop(p,s);return g}
-function label(c,t,x,y,size=14,color='#fff7df'){c.save();c.font=`800 ${size}px system-ui, sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#263335';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);c.restore()}
+function label(c,t,x,y,size=14,color='#fff7df'){c.save();c.font=`800 ${size}px "Campus TC", "Microsoft JhengHei", system-ui`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#263335';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);c.restore()}
 export function paintBackground(c,image,map,cam,t,boss=false){
-  rect(c,0,0,W,H,boss?'#36344c':'#e9d8b3');
+  rect(c,0,0,W,H,boss?'#344b62':'#d9ecf5');
   if(image.complete&&image.naturalWidth){const campus=String(image.src||'').includes('cyvs-');const parallax=campus?.08:.20;const extra=Math.max(0,map.width-W)*parallax;const sw=image.naturalWidth,sh=image.naturalHeight;const floorSource=sh*(campus?.95:.866);
     if(map.panorama&&!boss){
       // Uniform scale preserves architecture; camera progress maps onto available panorama travel.
@@ -17,14 +17,14 @@ export function paintBackground(c,image,map,cam,t,boss=false){
       c.drawImage(image,start,0,sourceW,map.groundY/scale,0,0,W,map.groundY);
     }else if(campus&&boss){const scale=Math.max(W/sw,map.groundY/sh),sourceW=W/scale,sourceH=map.groundY/scale;c.drawImage(image,(sw-sourceW)/2,(sh-sourceH)/2,sourceW,sourceH,0,0,W,map.groundY);}else c.drawImage(image,0,0,sw,floorSource,-cam*parallax,0,W+extra,map.groundY);
   }
-  if(boss){const g=c.createRadialGradient(640,340,110,640,340,700);g.addColorStop(0,'#f4b56c0b');g.addColorStop(1,'#1a173665');rect(c,0,0,W,H,g)}
+  if(boss){const g=c.createRadialGradient(640,340,110,640,340,700);g.addColorStop(0,'#f8d69514');g.addColorStop(1,'#23364a74');rect(c,0,0,W,H,g)}
   // Slow floating dust catches the classroom sunlight, but never obstructs gameplay.
   c.save();for(let i=0;i<24;i++){const x=((i*149+Math.sin(t*.22+i)*25-cam*.1)%W+W)%W,y=100+(i*67)%420+Math.sin(t*.5+i)*11;c.globalAlpha=.19+.13*Math.sin(t+i);c.fillStyle=boss?'#e1bcff':'#fff1ad';c.beginPath();c.arc(x,y,1.3+i%3*.65,0,Math.PI*2);c.fill()}c.restore();
 }
 export function paintFloor(c,map,cam,boss){
-  const y=map.groundY;const fill=gradient(c,0,y,0,H,[[0,boss?'#82758a':'#b9986e'],[.25,boss?'#494557':'#7c645a'],[1,boss?'#292b40':'#444153']]);rect(c,cam-5,y,W+10,H-y,fill);
-  for(let row=0;row<7;row++){const yy=y+15+row*20;for(let x=Math.floor((cam-90)/80)*80-row*40;x<cam+W+100;x+=80){rr(c,x+2,yy,76,18,4,boss?'#575064':'#655765',boss?'#3e3b50':'#4f4450');rect(c,x+7,yy+3,64,2,'#ffffff12')}}
-  rect(c,cam-5,y,W+10,10,gradient(c,0,y,0,y+10,[[0,'#fff0bf'],[.4,boss?'#b29aa2':'#d8b67d'],[1,boss?'#847185':'#966d44']]));rect(c,cam-5,y+10,W+10,4,'#302a3b88');
+  const y=map.groundY;const fill=gradient(c,0,y,0,H,[[0,boss?'#95a4ac':'#e3c7a3'],[.25,boss?'#556677':'#ad8277'],[1,boss?'#303f54':'#626c80']]);rect(c,cam-5,y,W+10,H-y,fill);
+  for(let row=0;row<7;row++){const yy=y+15+row*20;for(let x=Math.floor((cam-90)/80)*80-row*40;x<cam+W+100;x+=80){rr(c,x+2,yy,76,18,4,boss?'#677581':'#a77d72',boss?'#455465':'#795f61');rect(c,x+7,yy+3,64,2,'#ffffff12')}}
+  rect(c,cam-5,y,W+10,10,gradient(c,0,y,0,y+10,[[0,'#fff0bf'],[.4,boss?'#acb8b4':'#eac18e'],[1,boss?'#708296':'#b47e62']]));rect(c,cam-5,y+10,W+10,4,'#302a3b88');
 }
 export function paintPlatform(c,s,index){
  const {x,y,width:w}=s;const h=28;c.save();

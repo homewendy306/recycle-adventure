@@ -11,7 +11,7 @@ import {damageNumber,drawDamageNumber} from '../core/damageNumber.js';
 import {setMusic,sfx,setGamePaused} from '../core/audio.js';
 import {paintBackground,paintFloor,paintPlatform,paintHeal,paintChest,paintPortal,paintDanger,shadow} from '../core/environment.js';
 import {animate,drawHero} from '../core/sprite.js';
-import {attackEffect,impactEffect,drawEffect} from '../core/effects.js';
+import {impactEffect,drawEffect,groundMotion,drawGroundMotion} from '../core/effects.js';
 import {show,screen,onLeave,setChrome,showAudioSettings,openModal,closeModal} from '../scene.js';
 import {CONFIG as C} from '../config.js';
 import {GARBAGE as G,WEAPONS as W,MONSTERS as M,BOSSES as B,CATEGORIES as CAT} from '../data.js';
@@ -20,6 +20,7 @@ import {near,clamp,land} from '../core/collision.js';
 import {bindQuizKeyboard} from '../core/quizKeyboard.js';
 import {hit} from '../systems/combat.js';
 import {question} from '../systems/quiz.js';
+import {applyChestReward,CHEST_ATTACK_MULTIPLIER,mountChestSlots} from '../systems/chestSlots.js';
 
 const monsterSources={
   newspaper:new URL('../../img/monsters/newspaper.png',import.meta.url).href,
@@ -33,21 +34,26 @@ function getMonsterImage(type){return img(monsterSources[type]||new URL(`../../i
 
 
 export function battle(level,callbacks){
-  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
+  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><span class="chest-effect" id="chestEffect" hidden></span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
   bindTouchControls(screen);
   setMusic('battle');
   clearInput();
   const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
   const bg=new Image();bg.src=level.map.panorama||level.background;const bossBg=new Image();bossBg.src=level.bossBackground||level.background;
   let map=structuredClone(level.map);
-  let p={x:90,y:map.groundY,vy:0,vx:0,grounded:true,coyote:0,jumpBuffer:0,dashTime:0,dashCooldown:0,attackAnim:0,hurtAnim:0,crouch:false,animTime:0,extraJump:false,jumpStarted:false,hp:C.maxHP,dir:1,inv:0};
+  let p={x:90,y:map.groundY,vy:0,vx:0,grounded:true,coyote:0,jumpBuffer:0,dashTime:0,dashCooldown:0,attackAnim:0,hurtAnim:0,crouch:false,animTime:0,extraJump:false,jumpStarted:false,hp:C.maxHP,dir:1,inv:0,chestAttackTime:0,chestShieldTime:0};
   const dashVisual=createDashEffects();resetJump(p);
   const jumpReady=document.getElementById('jumpReady');
   let score=0,wi=0,cool=0,phase='small',paused=false,raf=0,last=0,cam=0,fx=[],used=new Set(),stopped=false;
   let enemies=level.monsters.map((m,i)=>({...M[m.type],...level.monsterDefaults,...m,x:m.x,y:m.platform<0?map.groundY:map.platforms[m.platform].y,home:m.x,platform:m.platform,maxHP:m.hp??level.monsterDefaults?.hp??M[m.type].hp,seed:i,cd:0}));
-  let heals=level.heals.map(a=>({...a,y:map.groundY})),chests=level.chests.map(a=>({...a,y:map.groundY}));
+  let heals=(level.heals??[]).map(a=>({...a,y:map.groundY})),chests=level.chests.map(a=>({...a,y:map.groundY}));
   let boss=null,worldTime=0,pending=null,stepSound=0,victoryDelay=0,modalKeyCleanup=()=>{};
   const weaponsEl=document.getElementById('weapons');
+  const chestEffect=document.getElementById('chestEffect');
+  const slotSymbols=[...new Set(level.monsters.map(monster=>monster.type))].map(id=>({
+    id,name:G[M[id].garbageId].name,
+    src:level.id===2?new URL(`../../img/monsters/stage02-${id}.png`,import.meta.url).href:getMonsterImage(id).src
+  }));
   function pauseForDialog(open){if(paused)return;paused=true;clearInput();open(()=>{paused=false;clearInput()})}
   setChrome({onHome:callbacks.exit,onRecord:()=>pauseForDialog(callbacks.records),onSound:()=>pauseForDialog(showAudioSettings),onPause:pause,pauseEnabled:true});
 
@@ -74,7 +80,7 @@ export function battle(level,callbacks){
       document.getElementById('bossStatus').textContent=boss.hp/boss.maxHP<=(boss.ultimateThreshold??.2)?'危險 · 殘血階段':'';
       document.getElementById('bossHP').textContent=`${boss.hp} / ${boss.maxHP}`;document.getElementById('bossFill').style.width=(boss.hp/boss.maxHP*100)+'%';
     }
-    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'資源回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?'突刺':w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
+    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'資源回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?w.name:w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
     weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{attack(+b.dataset.w);b.blur?.()});
   }
   hud();
@@ -82,7 +88,7 @@ export function battle(level,callbacks){
   function modal(title,body,setup){
     paused=true;clearInput();
     const el=document.createElement('div');el.className='overlay';
-    el.innerHTML=`<div class="dialog"><h2>${title}</h2>${body}</div>`;screen.append(el);
+    el.innerHTML=`<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="chestQuizTitle"><h2 id="chestQuizTitle" tabindex="-1">${title}</h2>${body}</div>`;screen.append(el);
     setup(el,()=>{modalKeyCleanup();modalKeyCleanup=()=>{};el.remove();paused=false;clearInput()});
   }
   function pause(){
@@ -95,20 +101,35 @@ export function battle(level,callbacks){
   function quiz(ch){
     const q=question(ch.questionIds,used);ch.used=true;if(!q)return;
     used.add(q.id);sfx('chest');
-    modal('知識寶箱 · 答對可加分',`<p>${q.question}</p><div class="quiz-key-hint"><kbd>1</kbd>～<kbd>4</kbd> 選擇答案 <span>·</span> <kbd>Enter</kbd> 繼續戰鬥</div><div class="quiz-options">${q.options.map((o,i)=>`<button data-a="${i}"><kbd>${i+1}</kbd><span>${o}</span></button>`).join('')}</div><p class="feedback" aria-live="polite"></p><button id="continue" hidden>繼續戰鬥 <kbd>Enter</kbd></button>`,(el,close)=>{
-      let answered=false;
+    modal('知識寶箱',`<p>${q.question}</p><div class="quiz-key-hint"><kbd>1</kbd>～<kbd>4</kbd> 選擇答案 <span>·</span> <kbd>Enter</kbd> 繼續</div><div class="quiz-options">${q.options.map((o,i)=>`<button data-a="${i}"><kbd>${i+1}</kbd><span>${o}</span></button>`).join('')}</div><p class="feedback" aria-live="polite"></p><button id="continue" hidden></button>`,(el,close)=>{
+      let correct=null;
       const options=[...el.querySelectorAll('[data-a]')],next=el.querySelector('#continue');
       function choose(index){
-        if(answered||!options[index])return;
-        answered=true;
-        const ok=index===q.answer;sfx(ok?'correct':'wrong');if(ok)score+=C.score.chest;
-        options.forEach((b,i)=>{b.disabled=true;b.classList.toggle('answer-correct',i===q.answer);b.classList.toggle('answer-wrong',i===index&&!ok)});
-        el.querySelector('.feedback').textContent=(ok?`回答正確，+${C.score.chest} 分。`:'答錯了，這題不加分。正確答案：'+q.options[q.answer]+'。')+q.explanation;
+        if(correct!==null||!options[index])return;
+        correct=index===q.answer;
+        sfx(correct?'correct':'wrong');
+        if(correct)score+=C.score.chest;
+        options.forEach((b,i)=>{b.disabled=true;b.classList.toggle('answer-correct',i===q.answer);b.classList.toggle('answer-wrong',i===index&&!correct)});
+        el.querySelector('.feedback').textContent=(correct?`回答正確，+${C.score.chest} 分。`:'答錯了。正確答案：'+q.options[q.answer]+'。')+q.explanation;
+        next.innerHTML=`${correct?'前往拉霸機':'繼續戰鬥'} <kbd>Enter</kbd>`;
         next.hidden=false;hud();next.focus?.();
       }
       options.forEach((b,i)=>b.onclick=()=>choose(i));
-      next.onclick=()=>{if(answered)close()};
-      modalKeyCleanup=bindQuizKeyboard({choose,confirm:()=>next.click(),isAnswered:()=>answered});
+      next.onclick=()=>{
+        if(correct===null)return;
+        if(!correct){close();return;}
+        modalKeyCleanup();
+        modalKeyCleanup=mountChestSlots(el.querySelector('.dialog'),slotSymbols,reward=>{
+          const message=applyChestReward(p,reward,C.maxHP);
+          if(reward==='potion'){
+            sfx('heal');
+            fx.push({text:message,x:p.x,y:p.y-110,color:'#a9ffd3',ttl:1});
+          }
+          hud();updateChestStatus();close();
+        },sfx);
+      };
+      el.querySelector('#chestQuizTitle').focus({preventScroll:true});
+      modalKeyCleanup=bindQuizKeyboard({choose,confirm:()=>next.click(),isAnswered:()=>correct!==null});
     });
   }
   function startBoss(){
@@ -116,7 +137,7 @@ export function battle(level,callbacks){
     const spec=typeof level.boss==='string'?{type:level.boss}:level.boss;
     const d={...C.bossDefaults,...B[spec.type],...spec};
     map={width:1280,groundY:570,platforms:[]};
-    p.x=100;p.y=570;p.vy=0;p.vx=0;p.grounded=true;p.dropPlatform=null;resetJump(p);clearDashEffects(dashVisual);p.dashTime=0;jumpReady.hidden=true;p.hp=Math.min(C.maxHP,p.hp+d.entryHeal);p.inv=1;
+    p.x=100;p.y=570;p.vy=0;p.vx=0;p.grounded=true;p.dropPlatform=null;p.landingPose=0;resetJump(p);clearDashEffects(dashVisual);p.dashTime=0;jumpReady.hidden=true;p.inv=1;
     cam=0;pending=null;fx=[];p.attackAnim=0;cool=0;
     boss={...d,x:920,y:570,maxHP:d.hp,garbageId:d.phases[0],dir:-1,cd:1.25,activeAttack:null,nextRegular:'normal',ultimateUsed:false,hurtTime:0};
     heals=[];chests=[];hud();
@@ -137,8 +158,8 @@ export function battle(level,callbacks){
   }
   function resolveHit(f){
     const t=f.target;if(!t||t.hp<=0||phase!==f.phase)return;
-    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:true});if(phase==='boss')boss.hurtTime=.24;else if(level.id===2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
-    fx.push(impactEffect(t.x,t.y-(phase==='boss'?86:42),f.skill));
+    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:true,attackMultiplier:p.chestAttackTime>0?CHEST_ATTACK_MULTIPLIER:1});if(phase==='boss')boss.hurtTime=.24;else if(level.id===2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
+    fx.push(impactEffect(t.x,t.y-(phase==='boss'?86:42),f.skill,r.correct));
     fx.push(damageNumber(t.x,t.y-(phase==='boss'?220:112),before-t.hp,r.correct));
     if(t.hp===0){sfx('defeat');score+=phase==='small'?C.score.monster:C.score.boss;hud();if(phase==='boss'){victoryDelay=.85;resetJump(p);p.dashTime=0;clearDashEffects(dashVisual);jumpReady.hidden=true;boss.activeAttack=null;pending=null;clearInput();return}}else if(phase==='boss'){const index=Math.min(boss.phases.length-1,Math.floor((1-boss.hp/boss.maxHP)*boss.phases.length));const next=boss.phases[index];if(next!==boss.garbageId){boss.previousForm=boss.garbageId;boss.garbageId=next;boss.transformTime=.85;boss.activeAttack=null;boss.cd=1.0;sfx('bossWarn')}hud()}
   }
@@ -156,6 +177,15 @@ export function battle(level,callbacks){
     jumpReady.style.setProperty?.('--boost-progress',`${boost?100*p.dashBoost/C.dashBoostDuration:100}%`);
   }
 
+  function updateChestStatus(){
+    const active=[];
+    if(p.chestAttackTime>0)active.push(`攻擊 +${(CHEST_ATTACK_MULTIPLIER-1)*100}% · ${Math.ceil(p.chestAttackTime)} 秒`);
+    if(p.chestShieldTime>0)active.push(`無敵 · ${Math.ceil(p.chestShieldTime)} 秒`);
+    const label=active.join(' ｜ ');
+    if(chestEffect.textContent!==label)chestEffect.textContent=label;
+    chestEffect.hidden=!label;
+  }
+
   function step(dt){
     worldTime+=dt;
     if(victoryDelay>0){
@@ -163,13 +193,29 @@ export function battle(level,callbacks){
       fx=fx.filter(f=>f.kind!=='pendingHit'&&(f.ttl-=dt)>0);for(const f of fx)if(f.kind)f.elapsed+=dt;
       if(victoryDelay<=0){stopped=true;callbacks.win(score)}return;
     }
+    if(p.chestAttackTime>0||p.chestShieldTime>0){
+      p.chestAttackTime=Math.max(0,p.chestAttackTime-dt);
+      p.chestShieldTime=Math.max(0,p.chestShieldTime-dt);
+      updateChestStatus();
+    }
     cool=Math.max(0,cool-dt);p.inv=Math.max(0,p.inv-dt);p.attackAnim=Math.max(0,p.attackAnim-dt);p.hurtAnim=Math.max(0,p.hurtAnim-dt);p.dashTime=Math.max(0,p.dashTime-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);
     const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));if(dir)p.dir=dir;
     const downHeld=keys.has('ArrowDown');p.crouch=p.grounded&&downHeld;
     updateJump(p,map,dt,{jumpPressed:consumeJumpPress(),downHeld,dashPressed:pressed.has('ShiftLeft')||pressed.has('ShiftRight')},C,sfx);
     const target=dir*(p.crouch?C.crouchSpeed:C.speed),rate=dir?(p.grounded?C.acceleration:C.airAcceleration):C.deceleration;
     p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);if(p.dashTime>0)p.vx=p.dir*C.dash;p.x=clamp(p.x+p.vx*dt,20,map.width-20);
-    const wasGrounded=p.grounded,old=p.y;applyJumpCut(p,keys.has('Space')||keys.has('ArrowUp'),C);p.vy=Math.min(C.fallMax,p.vy+C.gravity*dt);p.y+=p.vy*dt;p.grounded=false;land(p,old,map);if(p.y>map.groundY){p.y=map.groundY;p.vy=0;p.grounded=true}afterLanding(p,wasGrounded);updateDashStatus();
+    const wasGrounded=p.grounded,old=p.y;
+    applyJumpCut(p,keys.has('Space')||keys.has('ArrowUp'),C);
+    const fallSpeed=Math.min(C.fallMax,p.vy+C.gravity*dt);
+    p.vy=fallSpeed;p.y+=p.vy*dt;p.grounded=false;
+    land(p,old,map);
+    if(p.y>map.groundY){p.y=map.groundY;p.vy=0;p.grounded=true}
+    p.landingPose=Math.max(0,(p.landingPose||0)-dt);
+    if(p.grounded&&!wasGrounded&&fallSpeed>150){
+      p.landingPose=.16;
+      fx.push(groundMotion(p.x,p.y,Math.min(1,fallSpeed/650)));
+    }
+    afterLanding(p,wasGrounded);updateDashStatus();
     if(pending){pending.delay-=dt;if(pending.delay<=0){const a=pending;pending=null;if(a.phase===phase)releaseAttack(a)}}
     if(pressed.has('KeyA')||keys.has('KeyA'))attack(0);else if(pressed.has('KeyS')||keys.has('KeyS'))attack(1);if(stopped)return;
 
@@ -180,14 +226,19 @@ export function battle(level,callbacks){
         if(playerContact(p,e))hurt(e.damage);if(stopped)return;
       }
       for(const h of heals)if(!h.used&&p.hp<C.maxHP&&near(p,h)){p.hp=Math.min(C.maxHP,p.hp+h.amount);h.used=true;sfx('heal');hud()}
-      for(const ch of chests)if(!ch.used&&near(p,ch)){quiz(ch);break}
+      for(const ch of chests)if(!ch.used&&near(p,ch)){quiz(ch);if(paused)return;break}
       if(!paused&&enemies.every(e=>e.hp<=0)&&p.x>map.width-110)startBoss();
     }else{
       if(boss.transformTime>0){boss.transformTime=Math.max(0,boss.transformTime-dt);boss.moving=false;boss.activeAttack=null;}else updateBoss(boss,p,dt,{warn:()=>sfx('bossWarn'),fire:(a,didHit)=>{sfx('bossAttack');fx.push(bossAttackEffect(boss,a));if(didHit)hurt(a.damage)}});
       if(boss.hp>0&&playerContact(p,boss,true))hurt(boss.contactDamage??(level.id===2?9:8));
       if(stopped)return;
     }
-    stepSound=Math.max(0,stepSound-dt);if(p.grounded&&!p.crouch&&p.dashTime<=0&&Math.abs(p.vx)>80&&stepSound===0){sfx('step');stepSound=.28}animate(p,dt);updateDashEffects(dashVisual,p,dt,C.dashVisual);
+    stepSound=Math.max(0,stepSound-dt);
+    if(p.grounded&&!p.crouch&&p.dashTime<=0&&Math.abs(p.vx)>80&&stepSound===0){
+      sfx('step');stepSound=.28;
+      fx.push(groundMotion(p.x,p.y,.5,Math.sign(p.vx)));
+    }
+    animate(p,dt);updateDashEffects(dashVisual,p,dt,C.dashVisual);
     cam+=(clamp(p.x-480,0,Math.max(0,map.width-1280))-cam)*(1-Math.exp(-C.cameraEase*dt));
     const current=fx;fx=[];
     for(const f of current){
@@ -214,26 +265,89 @@ export function battle(level,callbacks){
     }
   }
 
-  function text(s,x,y,size=18,color='#263c33'){ctx.fillStyle=color;ctx.font=`bold ${size}px Noto Sans TC, system-ui`;ctx.textAlign='center';ctx.fillText(s,x,y)}
-  function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-  function bar(x,y,w,r){rect(x,y,w,8,'#34443d');rect(x,y,w*clamp(r,0,1),8,'#e36a65')}
+  function text(s,x,y,size=18,color='#263c33'){ctx.fillStyle=color;ctx.font=`bold ${size}px "Campus TC", "Microsoft JhengHei", system-ui`;ctx.textAlign='center';ctx.fillText(s,x,y)}
+  function drawMonsterName(name,x,y){
+    const height=21;
+    ctx.save();
+    ctx.font='bold 14px "Campus TC", "Microsoft JhengHei", system-ui';
+    const width=Math.ceil(ctx.measureText(name).width)+14;
+    const left=clamp(x-width/2,cam+2,cam+C.width-width-2);
+
+    ctx.beginPath();
+    ctx.roundRect(left,y,width,height,4);
+    ctx.fillStyle='#152a36e8';
+    ctx.fill();
+    ctx.strokeStyle='#b5d6db95';
+    ctx.lineWidth=1;
+    ctx.stroke();
+    ctx.clip();
+    ctx.strokeStyle='#a7d7e126';
+    ctx.beginPath();
+    for(let offset=-height;offset<width;offset+=5){
+      ctx.moveTo(left+offset,y+height);
+      ctx.lineTo(left+offset+height,y);
+    }
+    ctx.stroke();
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillStyle='#fffdf1';
+    ctx.fillText(name,left+width/2,y+height/2);
+    ctx.restore();
+  }
+  function bar(x,y,w,r){
+    ctx.fillStyle='#203b45';
+    ctx.beginPath();ctx.roundRect(x,y,w,8,4);ctx.fill();
+    const fill=w*clamp(r,0,1);
+    if(fill>0){
+      ctx.fillStyle='#d87c64';
+      ctx.beginPath();ctx.roundRect(x+1,y+1,fill,6,3);ctx.fill();
+      ctx.fillStyle='#ffcb9d';ctx.fillRect(x+3,y+2,Math.max(0,fill-4),1);
+    }
+  }
   function drawEntity(image,x,y,size){if(image.complete&&image.naturalWidth)ctx.drawImage(image,x-size/2,y-size,size,size);else{ctx.fillStyle='#7fb';ctx.fillRect(x-size/2,y-size,size,size)}}
 
   function draw(){
     paintBackground(ctx,phase==='boss'?bossBg:bg,map,cam,worldTime,phase==='boss');
     ctx.save();ctx.translate(-cam,0);
     paintFloor(ctx,map,cam,phase==='boss');map.platforms.forEach((s,i)=>paintPlatform(ctx,s,i));
+    for(const f of fx)if(f.kind==='groundMotion')drawGroundMotion(ctx,f);
     for(const h of heals)if(!h.used)paintHeal(ctx,h.x,h.y,worldTime);
     for(const ch of chests)if(!ch.used)paintChest(ctx,ch.x,ch.y,worldTime);
     if(phase==='small'){
       paintPortal(ctx,map.width-55,map.groundY,enemies.every(e=>e.hp<=0),worldTime);
-      for(const e of enemies)if(e.hp>0){const bob=Math.abs(e.visualSpeed||0)>3?Math.abs(Math.sin(worldTime*8+e.seed))*5:Math.sin(worldTime*3+e.seed)*1.5;shadow(ctx,e.x,e.y,53);if(level.id!==2||!drawStage02Monster(ctx,e,worldTime,bob)){ctx.save();ctx.translate(e.x,e.y-bob);ctx.scale(e.visualDir===1?-1:1,1);drawEntity(getMonsterImage(e.type),0,0,92);ctx.restore()};bar(e.x-28,e.y-88-bob,56,e.hp/e.maxHP);ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=3;text(G[e.garbageId].name,e.x,e.y-99-bob,14);ctx.restore()}
+      for(const e of enemies){
+        if(e.hp<=0)continue;
+        const bob=Math.abs(e.visualSpeed||0)>3?Math.abs(Math.sin(worldTime*8+e.seed))*5:Math.sin(worldTime*3+e.seed)*1.5;
+        shadow(ctx,e.x,e.y,53);
+        if(level.id!==2||!drawStage02Monster(ctx,e,worldTime,bob)){
+          ctx.save();
+          ctx.translate(e.x,e.y-bob);
+          ctx.scale(e.visualDir===1?-1:1,1);
+          drawEntity(getMonsterImage(e.type),0,0,92);
+          ctx.restore();
+        }
+        bar(e.x-28,e.y-88-bob,56,e.hp/e.maxHP);
+        drawMonsterName(G[e.garbageId].name,e.x,e.y-113-bob);
+      }
     }else{
       shadow(ctx,boss.x,boss.y,160);
       const a=boss.activeAttack;if(a?.stage==='windup'){const center=a.type==='ultimate'?boss.x:boss.x+a.dir*(a.range-22)/2;const radius=a.type==='ultimate'?a.range:(a.range+22)/2;paintDanger(ctx,center,boss.y,radius,worldTime);text('！'+a.name,boss.x,boss.y-270,22,'#fff1bd')}
       drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 資源回收'),boss.x,boss.y-268,25,'#ffe18d');
     }
     shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust');if(thrust)drawThrust(ctx,thrust);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust});ctx.restore();
+    if(p.chestShieldTime>0){
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(p.x,p.y-(p.crouch?29:45),p.crouch?38:34,p.crouch?33:49,0,0,Math.PI*2);
+      ctx.strokeStyle='#c4ffed';
+      ctx.fillStyle='#8af8cb22';
+      ctx.shadowColor='#56ffd3';
+      ctx.shadowBlur=11;
+      ctx.lineWidth=2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
     for(const f of fx){
       if(f.kind==='damageNumber')continue;
       if(f.kind==='boomerang'){drawBoomerang(ctx,f);continue;}

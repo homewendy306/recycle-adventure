@@ -28,7 +28,7 @@ export const WEAPONS = {
     "skillMultiplier": 2
   },
   "straw": {
-    "name": "吸管突刺",
+    "name": "吸管寶劍",
     "garbageId": "straw",
     "damage": 26,
     "range": 108,

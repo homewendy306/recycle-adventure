@@ -4,9 +4,18 @@ import {GARBAGE,CATEGORIES} from '../data.js';
 import {POWERS} from '../../data/powers.js';
 import {CONFIG} from '../config.js';
 
-function buildBinIcon(cat){
-  const icons={paper:'📄',general:'🗑️',plastic:'🧴',metal:'🥫',glass:'🍾',food:'🍎',paperContainer:'🥤'};
-  return icons[cat]||'♻';
+const campusBins=new Set(['paper','plastic','general']);
+function binImage(category){
+  return campusBins.has(category)?`assets/img/ui/bin-${category}-campus.webp`:`assets/img/ui/bin-${category}.svg`;
+}
+
+const photoSortingItems=new Set([
+  'newspaper','cardboard','exam','receipt','tissue','wrapper',
+  'bottle','shampoo','detergent','plasticCup','straw'
+]);
+
+function sortingItemImage(id){
+  return photoSortingItems.has(id)?`assets/img/sorting/${id}.webp`:GARBAGE[id].image;
 }
 
 export function sorting(level,score,done,onComplete){
@@ -33,13 +42,13 @@ export function sorting(level,score,done,onComplete){
       <div class="sorting-focus-board">
         <section class="sorting-items-panel sorting-items-panel-minimal">
           <div class="items sorting-items-grid sorting-items-grid-minimal" style="--item-count:${ids.length}">
-            ${ids.map(id=>`<div tabindex="0" role="button" class="trash sorting-trash sorting-trash-minimal" draggable="true" data-id="${id}"><div class="sorting-trash-art"><img draggable="false" src="${GARBAGE[id].image}" alt="${GARBAGE[id].name}"></div><div class="sorting-trash-name">${GARBAGE[id].name}</div></div>`).join('')}
+            ${ids.map(id=>`<div tabindex="0" role="button" class="trash sorting-trash sorting-trash-minimal" draggable="true" data-id="${id}"><div class="sorting-trash-art"><img draggable="false" src="${sortingItemImage(id)}" alt=""></div><div class="sorting-trash-name">${GARBAGE[id].name}</div></div>`).join('')}
           </div>
         </section>
 
         <section class="sorting-bins-panel sorting-bins-panel-minimal">
           <div class="bins sorting-bins-grid sorting-bins-grid-minimal" style="--bin-count:${level.categories.length}">
-            ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon"><img src="assets/img/ui/bin-${c}.svg" alt=""></span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
+            ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon"><img src="${binImage(c)}" alt=""></span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
           </div>
           <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">將垃圾拖入正確分類桶。</p>
         </section>
@@ -48,11 +57,23 @@ export function sorting(level,score,done,onComplete){
 
     <div class="sorting-clear-overlay" id="sortingClear" hidden>
       <div class="sorting-clear-burst" aria-hidden="true"></div>
-      <div class="sorting-clear-card">
-        <div class="sorting-clear-sub">MISSION COMPLETE</div>
-        <div class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</div>
-        <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
-        <div class="clear-power reward-feature reward-feature-showcase" id="clearPower" hidden><div class="reward-jewel"><span class="reward-orbit"></span><span class="power-gem mini-gem" style="--power-color:${power?.color||'#ffd77d'}"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span><strong class="reward-ribbon">${power?.name||'資源回收之力'}</strong></div><div class="reward-description"><small id="clearPowerLabel"></small><strong>${power?.name||'資源回收之力'}</strong><p>${level.id===1?'讓紙張化作閃耀的資源回收之力。':'讓塑膠化作閃耀的資源回收之力。'}</p></div></div>
+      <div class="score-scroll">
+        <div class="sorting-clear-card">
+          <h2 class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</h2>
+          <figure class="sorting-gem-feature" id="clearPower" style="--power-color:${power?.color||'#ffd77d'}">
+            <div class="sorting-gem-art" aria-hidden="true">
+              <span class="reward-orbit"></span>
+              <span class="power-gem"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span>
+            </div>
+            <figcaption>
+              <strong>${power?.name||'資源回收之力'}</strong>
+              <small id="clearPowerLabel"></small>
+            </figcaption>
+          </figure>
+          <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
+        </div>
+      </div>
+      <div class="toolbar score-actions">
         <button id="finishStageBtn" class="primary-btn">查看成績</button>
       </div>
     </div>
@@ -81,12 +102,15 @@ export function sorting(level,score,done,onComplete){
     sfx('clear');
     clearEarned.textContent = `+${earned}`;
     if(reward){
-      stage.querySelector('#clearPower').hidden=false;
       stage.querySelector('#clearPowerLabel').textContent=reward.first?'獲得資源回收之力！':'已收藏 · 本次不重複獲得';
     }
+    stage.classList.add('sorting-finished');
+    stage.querySelector('.sorting-shell').inert=true;
     clearEl.hidden=false;
     requestAnimationFrame(()=>{if(active)clearEl.classList.add('show')});
-    document.getElementById('finishStageBtn').onclick=e=>{if(!active||e.currentTarget.disabled)return;e.currentTarget.disabled=true;done(score+earned+CONFIG.score.clear,earned,reward)};
+    const finishBtn=document.getElementById('finishStageBtn');
+    finishBtn.onclick=e=>{if(!active||e.currentTarget.disabled)return;e.currentTarget.disabled=true;done(score+earned+CONFIG.score.clear,earned,reward)};
+    finishBtn.focus({preventScroll:true});
   }
 
   function flashBin(cat,success){
@@ -97,7 +121,7 @@ export function sorting(level,score,done,onComplete){
     bin.classList.add(success?'ok':'wrong');
   }
 
-  function place(id,cat){
+  function place(id,cat,dropPoint){
     if(!active||!id||!remaining.has(id)||finished)return;
     const item=GARBAGE[id];
     const card=screen.querySelector(`[data-id="${id}"]`);
@@ -124,14 +148,32 @@ export function sorting(level,score,done,onComplete){
       const mouth=stage.querySelector(`.sorting-bin[data-cat="${cat}"] .sorting-bin-mouth`);
       const binArt=stage.querySelector(`.sorting-bin[data-cat="${cat}"] .sorting-bin-icon img`);
       if(img&&mouth&&img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const a=img.getBoundingClientRect(),r=stage.getBoundingClientRect();
+        const a=img.getBoundingClientRect(),sceneBounds=stage.getBoundingClientRect();
         const artBox=binArt?.getBoundingClientRect();
-        const b=artBox?.width>0&&artBox?.height>0?{left:artBox.left+artBox.width*.27,top:artBox.top+artBox.height*.18,width:artBox.width*.46,height:artBox.height*.07}:mouth.getBoundingClientRect();
-        const flying=img.cloneNode();flying.className='sorting-flying-item';flying.setAttribute('aria-hidden','true');
-        Object.assign(flying.style,{left:`${a.left-r.left}px`,top:`${a.top-r.top}px`,width:`${a.width}px`,height:`${a.height}px`});
+        const opening=mouth.getBoundingClientRect();
+        let targetX=opening.left+opening.width/2,targetY=opening.top+opening.height/2;
+        if(artBox?.width>0&&artBox?.height>0&&binArt.naturalWidth){
+          const scale=Math.min(artBox.width/binArt.naturalWidth,artBox.height/binArt.naturalHeight);
+          const renderedHeight=binArt.naturalHeight*scale;
+          targetX=artBox.left+artBox.width/2;
+          targetY=artBox.top+(artBox.height-renderedHeight)/2+renderedHeight*(campusBins.has(cat)?.168:.203);
+        }
+        const startX=dropPoint?.x??a.left+a.width/2,startY=dropPoint?.y??a.top+a.height/2;
+        const dx=targetX-startX,dy=targetY-startY;
+        const flying=img.cloneNode();
+        flying.className='sorting-flying-item';
+        flying.setAttribute('aria-hidden','true');
+        Object.assign(flying.style,{
+          left:`${startX-a.width/2-sceneBounds.left}px`,top:`${startY-a.height/2-sceneBounds.top}px`,
+          width:`${a.width}px`,height:`${a.height}px`
+        });
         stage.append(flying);
-        flying.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${(b.left+b.width/2)-(a.left+a.width/2)}px,${(b.top+b.height/2)-(a.top+a.height/2)}px) scale(.12)`,opacity:.2}],{duration:320,easing:'cubic-bezier(.3,.1,.6,1)',fill:'forwards'});
-        later(()=>flying.remove(),340);
+        flying.animate([
+          {transform:'translate(0,0) rotate(0) scale(1)',opacity:1,offset:0},
+          {transform:`translate(${dx*.86}px,${dy*.78-14}px) rotate(${dx<0?-21:21}deg) scale(.56)`,opacity:1,offset:.68},
+          {transform:`translate(${dx}px,${dy+6}px) rotate(${dx<0?-36:36}deg) scale(.11)`,opacity:0,offset:1}
+        ],{duration:345,easing:'cubic-bezier(.22,.45,.47,1)',fill:'forwards'});
+        later(()=>flying.remove(),355);
       }
       card.classList.remove('selected','wrong-shake');card.classList.add('sorted');card.draggable=false;card.tabIndex=-1;card.setAttribute('aria-hidden','true');
     }
@@ -155,7 +197,7 @@ export function sorting(level,score,done,onComplete){
   for(const b of screen.querySelectorAll('.sorting-bin')){
     b.ondragover=e=>{e.preventDefault();b.classList.add('drop-ready');e.dataTransfer.dropEffect='move'};
     b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove('drop-ready')};
-    b.ondrop=e=>{e.preventDefault();b.classList.remove('drop-ready');place(e.dataTransfer.getData('text/plain'),b.dataset.cat)};
+    b.ondrop=e=>{e.preventDefault();b.classList.remove('drop-ready');place(e.dataTransfer.getData('text/plain'),b.dataset.cat,{x:e.clientX,y:e.clientY})};
     b.onclick=()=>place(selected,b.dataset.cat);
   }
 }

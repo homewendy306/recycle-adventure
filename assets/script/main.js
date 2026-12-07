@@ -30,7 +30,29 @@ function home(){
   button('homeFullscreen',toggleFullscreen);
 }
 function rules(){
-  openModal(`<section class="rules-dialog rules-enhanced"><h2>遊戲規則</h2><div class="control-grid">${[['← / →','左右移動'],['↑ / 空白鍵','跳躍'],['↓','蹲下'],['↓ + ↑ / 空白鍵','下穿平台'],['Shift','衝刺／二段跳'],['Esc','退出全螢幕']].map(([key,label])=>`<div><kbd>${key}</kbd><span>${label}</span></div>`).join('')}</div><div class="rules-skills"><article class="rules-skill recycle-skill"><h3><kbd>A</kbd> 資源回收技能</h3><small>資源回收</small><p>遠攻</p></article><article class="rules-skill general-skill"><h3><kbd>S</kbd> 一般垃圾技能</h3><small>一般垃圾</small><p>第一關：遠攻（迴旋鏢）<br>第二關：近戰（主角往前突刺）</p></article></div><p class="rules-tip">使用對應技能攻擊同類怪物，傷害更高。</p><div class="toolbar"><button id="back" class="primary-btn">關閉</button></div></section>`);
+  const controls=[
+    ['← / →','左右移動'],['↑ / 空白鍵','跳躍'],['↓','蹲下'],
+    ['↓ + ↑ / 空白鍵','下穿平台'],['Shift','衝刺／二段跳'],['Esc','退出全螢幕']
+  ];
+  openModal(`
+    <section class="rules-dialog rules-enhanced">
+      <h2>操作說明</h2>
+      <div class="control-grid">
+        ${controls.map(([key,label])=>`<div><kbd>${key}</kbd><span>${label}</span></div>`).join('')}
+      </div>
+      <div class="rules-skills">
+        <article class="rules-skill recycle-skill">
+          <img src="assets/img/garbage/newspaper.svg" alt="">
+          <div><h3><kbd>A</kbd> 資源回收技能</h3><p>攻擊資源回收類怪物。</p></div>
+        </article>
+        <article class="rules-skill general-skill">
+          <img src="assets/img/garbage/receipt.svg" alt="">
+          <div><h3><kbd>S</kbd> 一般垃圾技能</h3><p>攻擊一般垃圾類怪物。</p></div>
+        </article>
+      </div>
+      <p class="rules-tip">長按可連續攻擊。對應分類的技能傷害更高。</p>
+      <div class="toolbar"><button id="back" class="primary-btn">關閉</button></div>
+    </section>`);
   button('back',()=>closeModal());
 }
 
@@ -55,7 +77,7 @@ function start(l){
   battle(l,{records:showRecords,exit:home,lose:score=>{
     setMusic('home');sfx('lose');
     setChrome({onHome:home,onRecord:showRecords,onPause:null,pauseEnabled:false});
-    show(`<section class="panel defeat-scene defeat-full"><div class="defeat-illustration" role="img" aria-label="主角跪坐在破碎水晶旁崩潰大哭"></div><div class="defeat-copy"><h2>挑戰<span>失敗</span></h2><div class="defeat-live-score"><small>本次得分</small><strong>${score}</strong></div><div class="toolbar"><button id="retry" class="primary-btn">♻ 重新挑戰</button><button id="backHome" class="ghost-btn">⌂ 返回首頁</button></div></div></section>`);
+    show(`<section class="panel defeat-scene defeat-full" data-stage="${l.id}"><div class="defeat-illustration" role="img" aria-label="主角在${l.id===2?'弘道樓前':'中正堂前'}跪地痛哭"></div><div class="defeat-copy"><h2>挑戰<span>失敗</span></h2><div class="defeat-live-score"><small>本次得分</small><strong>${score}</strong></div><div class="toolbar"><button id="retry" class="primary-btn">♻ 重新挑戰</button><button id="backHome" class="ghost-btn">⌂ 返回首頁</button></div></div></section>`);
     button('retry',()=>start(l));button('backHome',home);
   },win:score=>{
     setMusic('home');
@@ -65,8 +87,46 @@ function start(l){
 }
 
 function result(l,total,earned,reward){
-  adventureChrome();const r=reward??record(l.id,total),p=POWERS.find(p=>p.id===l.id);const c=collection();
-  show(`<section class="panel stage-result power-result reward-scene result-full" data-power="${l.id===1?'paper':'plastic'}" style="--power-color:${p.color}"><div class="stage-result-card"><header class="result-banner"><small>STAGE ${stageNumber(l.id)} · ${l.name}</small><h2>♻ 關卡完成！</h2></header><div class="result-full-grid"><div class="result-crystal"><div class="result-crystal-art"><span class="reward-orbit"></span>${gem(p)}</div><strong class="reward-ribbon">${p.name}</strong><small>${r.first?'獲得資源回收之力！':'資源回收之力已收藏'}</small></div><div class="result-score-board"><div class="total-score-label">本關總得分</div><div class="result-stat">${total}<small> 分</small></div><div class="result-score-lines"><div><span>戰鬥與答題</span><b>${total-earned-CONFIG.score.clear}</b></div><div><span>分類加分</span><b>+${earned}</b></div><div><span>通關獎勵</span><b>+${CONFIG.score.clear}</b></div><div><span>本次冒險最高分</span><b>${r.highScore}</b></div></div><div class="result-owned">資源回收之力　${c.count} / ${c.total}</div></div></div><div class="toolbar"><button id="resultPowers" class="primary-btn">${c.ready&&!c.final?'喚醒最終之力':'查看資源回收之力'}</button><button id="retry" class="ghost-btn">再次挑戰</button><button id="homeBtn2" class="ghost-btn">選擇關卡</button></div></div></section>`);
+  adventureChrome();
+  const r=reward??record(l.id,total);
+  const p=POWERS.find(p=>p.id===l.id);
+  const c=collection();
+  show(`
+    <section class="panel stage-result power-result reward-scene result-full" data-power="${l.id===1?'paper':'plastic'}" style="--power-color:${p.color}">
+      <div class="stage-result-card">
+        <div class="score-scroll">
+          <div class="result-content">
+            <header class="result-banner">
+              <small>STAGE ${stageNumber(l.id)} · ${l.name}</small>
+              <h2>♻ 關卡完成！</h2>
+            </header>
+            <div class="result-full-grid">
+              <div class="result-crystal">
+                <div class="result-crystal-art"><span class="reward-orbit"></span>${gem(p)}</div>
+                <strong class="reward-ribbon">${p.name}</strong>
+                <small>${r.first?'獲得資源回收之力！':'資源回收之力已收藏'}</small>
+              </div>
+              <div class="result-score-board">
+                <div class="total-score-label">本關總得分</div>
+                <div class="result-stat">${total}<small> 分</small></div>
+                <div class="result-score-lines">
+                  <div><span>戰鬥與答題</span><b>${total-earned-CONFIG.score.clear}</b></div>
+                  <div><span>分類加分</span><b>+${earned}</b></div>
+                  <div><span>通關獎勵</span><b>+${CONFIG.score.clear}</b></div>
+                  <div><span>本次冒險最高分</span><b>${r.highScore}</b></div>
+                </div>
+                <div class="result-owned">資源回收之力　${c.count} / ${c.total}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar score-actions">
+          <button id="resultPowers" class="primary-btn">${c.ready&&!c.final?'喚醒最終之力':'查看資源回收之力'}</button>
+          <button id="retry" class="ghost-btn">再次挑戰</button>
+          <button id="homeBtn2" class="ghost-btn">選擇關卡</button>
+        </div>
+      </div>
+    </section>`);
   button('resultPowers',c.ready&&!c.final?finale:powerRoom);button('retry',()=>start(l));button('homeBtn2',stageInfo);
 }
 

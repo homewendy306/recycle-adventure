@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const calls={hero:0,effect:0,boss:0,background:0};const damageDigits=[];
+const calls={hero:0,effect:0,boss:0,background:0};const damageDigits=[];const nameLabels=[];
 const gradient=()=>({addColorStop(){}});
-const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,fillText(text){if(/^[0-9]+$/.test(text))damageDigits.push(text);assert(!String(text).includes("分類不符"));},drawImage(img){if(img.src.includes('hero-atlas'))calls.hero++;if(img.src.includes('attack-atlas'))calls.effect++;if(img.src.includes('/bosses/'))calls.boss++;if(img.src.includes('cyvs-hongdao'))calls.background++;}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,measureText(text){return {width:text.length*14}},fillText(text){if(this.textBaseline==='middle'&&this.fillStyle==='#fffdf1')nameLabels.push(text);if(/^[0-9]+$/.test(text))damageDigits.push(text);assert(!String(text).includes("分類不符"));},drawImage(img){if(img.src.includes('hero-atlas'))calls.hero++;if(img.src.includes('attack-atlas'))calls.effect++;if(img.src.includes('/bosses/'))calls.boss++;if(img.src.includes('cyvs-hongdao'))calls.background++;}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 const nodes=new Map();const node=()=>({innerHTML:'',textContent:'',style:{},hidden:true,inert:true,querySelectorAll:()=>[],querySelector:()=>null,getContext:()=>ctx,addEventListener(){},setAttribute(){}});
 const get=id=>{id=id.replace(/^#/,'');if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
 globalThis.document={querySelector:get,getElementById:get};globalThis.window=globalThis;globalThis.addEventListener=()=>{};globalThis.localStorage={getItem:()=>null,setItem(){}};globalThis.Image=class {complete=true;naturalWidth=1920;naturalHeight=1024;src='';};let queued;globalThis.requestAnimationFrame=fn=>(queued=fn,1);globalThis.cancelAnimationFrame=()=>{queued=null};
@@ -15,3 +15,5 @@ run(100);const audio=await import('../assets/script/core/audio.js');get('btnPaus
 keys.add('ArrowRight');run(2500);keys.delete('ArrowRight');assert.match(get('left').textContent,/BOSS/);assert.match(get('bossCategory').textContent,/塑膠容器/);assert.match(get('bossWeaponName').textContent,/回收/);assert.equal(get('bossKey').textContent,'A');keys.add('KeyA');run(2700);assert.match(get('bossCategory').textContent,/一般垃圾/);assert.match(get('bossWeaponName').textContent,/一般垃圾/);assert.equal(get('bossKey').textContent,'S');run(16000);keys.delete('KeyA');assert(won,'boss must be defeatable without switching to its matching weapon');assert.equal(result,550);assert(calls.hero>0&&calls.effect>0&&calls.boss>0&&calls.background>0);console.log('PASS: overlay lifecycle, data coverage, wrong/correct hits, boss phase switch, boss victory, renderer calls',calls);
 
 assert(damageDigits.some(x=>Number(x)>0));console.log('PASS: pause button and resume wiring, numeric-only damage rendering');
+
+assert(nameLabels.length>0,'small monster name should be rendered over its nameplate');

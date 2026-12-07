@@ -7,7 +7,10 @@ const SCALE=.95;
 export function loadWeapon(){return null}
 export function animate(p,dt){
   const state=p.hurtAnim>0?'hurt':p.attackAnim>0?p.attackKind:p.dashTime>0?'dash':!p.grounded?'jump':p.crouch?'crouch':Math.abs(p.vx)>18?'walk':'idle';
-  if(p.anim!==state){p.anim=state;p.animTime=0}else p.animTime=(p.animTime||0)+dt;
+  if(p.anim!==state){p.anim=state;p.animTime=0}else {
+    const stride=state==='walk'?Math.max(.58,Math.min(1.28,Math.abs(p.vx)/275)):1;
+    p.animTime=(p.animTime||0)+dt*stride;
+  }
 }
 let redAtlas=null;
 function getRedAtlas(){
@@ -27,7 +30,12 @@ export function drawHero(ctx,p,{red=false,thrust=null}={}){
   if(state==='jump')frame=p.vy<-80?Math.min(3,frame):p.vy>80?Math.max(4,Math.min(7,frame)):3;
   ctx.save();
   ctx.translate(p.x,p.y);
-  ctx.scale(p.attackAnim>0?p.attackDir:p.dir,1);
+  const direction=p.attackAnim>0?p.attackDir:p.dir;
+  const landing=red||!p.grounded?0:(p.landingPose||0)/.16;
+  const squash=.12*landing*landing;
+  const lean=red||state!=='walk'?0:Math.min(.08,Math.abs(p.vx)*.0002);
+  ctx.rotate(lean*direction);
+  ctx.scale(direction*(1+squash*.6),1-squash);
   if(atlas.complete&&atlas.naturalWidth){
     const source=red?getRedAtlas()||atlas:atlas;
     if(red&&source===atlas)ctx.filter='sepia(1) saturate(7) hue-rotate(315deg)';
