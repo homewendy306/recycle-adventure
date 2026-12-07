@@ -324,7 +324,7 @@ body{min-height:var(--available-h);display:grid;place-items:center;overflow-x:hi
 .sorting-stage-minimal .sorting-trash-art img{width:92%;height:92%;min-height:0;max-height:100%;object-fit:contain;filter:none}
 .sorting-stage-minimal .sorting-trash-name{font-size:clamp(10px,1.25cqw,23px);line-height:1.2;min-height:2.4em;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere}
 .sorting-stage-minimal .sorting-trash-minimal.selected{border-color:#ffd46c;box-shadow:0 0 0 2px #ffc34d99}
-.sorting-stage-minimal .sorting-trash-minimal.sorted{visibility:hidden;pointer-events:none}
+.sorting-stage-minimal .sorting-trash-minimal.sorted{opacity:0;transform:scale(.82);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
 .sorting-stage-minimal .sorting-bins-panel-minimal{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px}
 .sorting-stage-minimal .sorting-bins-grid-minimal{min-height:0;display:grid;grid-template-columns:repeat(var(--bin-count,2),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(8px,4cqw,70px);width:min(100%,75cqw);margin:0 auto;align-items:stretch}
 .sorting-stage-minimal .sorting-bin-trashcan{min-height:0;min-width:0;width:100%;max-width:clamp(124px,24cqw,410px);justify-self:center;display:grid;grid-template-rows:clamp(8px,1.25cqw,23px) clamp(7px,1.1cqw,20px) minmax(0,1fr);align-content:stretch;justify-items:center;padding:0;gap:0;cursor:pointer;overflow:visible}
@@ -1389,10 +1389,10 @@ body{min-height:var(--available-h);display:grid;place-items:center;overflow-x:hi
 .result-full .toolbar button,.defeat-full .toolbar button{min-height:0;padding:clamp(5px,1.3vh,18px) clamp(9px,2vw,36px);font-size:clamp(11px,2.5vh,29px);border:2px solid #ffd77b;border-radius:8px;box-shadow:0 4px 0 #082754,0 0 12px #5bafff55;}
 .result-full .toolbar .ghost-btn,.defeat-full .toolbar .ghost-btn{background:linear-gradient(#2278c5,#10347e);color:#fff;border-color:#9addff;text-shadow:0 2px #092049;}
 @keyframes resultFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
-.defeat-full{display:grid;grid-template-columns:42% minmax(0,1fr);place-items:stretch;background:#15113b;isolation:isolate;}
+.defeat-full{display:grid;grid-template-columns:42% minmax(0,1fr);place-items:stretch;background:transparent;isolation:isolate;}
 .defeat-full::before{display:none;}
-.defeat-illustration{position:absolute;inset:0;background:url('../img/ui/defeat-hero-scene.webp') center/cover no-repeat;z-index:-1;}
-.defeat-full .defeat-copy{grid-column:2;align-self:center;display:grid;justify-items:center;gap:clamp(10px,3vh,36px);padding:0 5% 0 0;margin-top:17vh;text-align:center;}
+.defeat-illustration{position:absolute;inset:0;background:url('../img/ui/defeat-hero-scene.webp') center/cover no-repeat;z-index:0;pointer-events:none;}
+.defeat-full .defeat-copy{position:relative;z-index:1;grid-column:2;align-self:center;display:grid;justify-items:center;gap:clamp(10px,3vh,36px);padding:0 5% 0 0;margin-top:17vh;text-align:center;}
 .defeat-full .defeat-copy h2{font-size:clamp(35px, min(8vw,11vh),140px);font-weight:1000;line-height:1.12;white-space:nowrap;color:#f3f2ff;margin:0;letter-spacing:.03em;text-shadow:0 4px #5e60c1,0 7px #170e46,0 0 20px #8788ff;-webkit-text-stroke:1px #252054;}
 .defeat-full .defeat-copy h2 span{color:#ff99e8;text-shadow:0 4px #a53ab1,0 7px #170e46,0 0 20px #d976ff;}
 .defeat-live-score{display:flex;align-items:center;gap:clamp(8px,2vw,24px);color:#fff;background:#110d3e99;border:1px solid #c5b4ff;border-radius:6px;padding:clamp(5px,1vh,13px) clamp(12px,3vw,40px);box-shadow:0 0 15px #b18dff55;}
@@ -2363,3 +2363,398 @@ html, body {font-family: "Campus TC", "Noto Sans TC", "Microsoft JhengHei", syst
   .result-full .stage-result-card .result-stat {font-size: clamp(24px, 6.2dvh, 34px)}
   .result-full .reward-ribbon {padding-block: 3px}
 }
+
+/* V21.36 — 固定遊戲舞台與彩色校園選關 */
+.fixed-game {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.fixed-game #app,
+.fixed-game #screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  aspect-ratio: auto;
+  margin: 0;
+}
+.fixed-game #screen {overflow: clip}
+
+.modal-card:has(.rules-dialog) {
+  background: linear-gradient(145deg,#fff8e6,#eef4e3 62%,#e1edf2);
+  border: 2px solid #a6c1c2;
+}
+.rules-dialog .rules-skill {
+  grid-template-columns: minmax(0,1fr);
+  justify-items: stretch;
+  padding: 12px 18px;
+}
+.rules-dialog .rules-skill h3 {color: #24445b}
+.rules-dialog .rules-skill p {color: #31564b}
+.rules-dialog .recycle-skill {border-left: 5px solid #5c926f}
+.rules-dialog .general-skill {border-left: 5px solid #bb785f}
+
+.stage-map.campus-page {
+  padding: 54px 30px 10px;
+  gap: 8px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: linear-gradient(145deg,#153949,#1f514f);
+}
+.campus-board {
+  position: relative;
+  width: min(100%, 1040px);
+  aspect-ratio: 2048/1010;
+  align-self: center;
+  justify-self: center;
+  isolation: isolate;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #eaf0cf,0 7px 20px #061c288a;
+}
+.campus-board > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.campus-board .campus-pin {
+  position: absolute;
+  left: var(--map-x);
+  top: var(--map-y);
+  translate: -50% -50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  line-height: 1.17;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.campus-board .campus-future {
+  color: #184039;
+  border: 1px solid #668675;
+  background: #f8f5ddeb;
+}
+.campus-board .stage-tile::after {display: none}
+.campus-pin small {font-size: 10px; color: inherit; opacity: .91}
+.campus-board button.campus-pin {
+  font-size: 16px;
+  color: #fff9d5;
+  background: linear-gradient(#2b7564,#1c4e59);
+  border: 2px solid #fff3b4;
+  box-shadow: 0 2px 0 #153d44,0 0 0 5px #37867755;
+  cursor: pointer;
+}
+.campus-pin:focus-visible {z-index: 2}
+.campus-street,
+.campus-gate {
+  position: absolute;
+  color: #204c46;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.campus-street-east {left: 80%; top: 24.6%}
+.campus-street-main {left: 76.48%; top: 54%; writing-mode: vertical-rl}
+.campus-gate {left: 43.8%; top: 95.8%; translate: -50% -50%; color: #523523}
+
+
+/* V21.39 — 滿版背景、完整分類桶與獨立晶石展示區 */
+html.defeat-backdrop-hosted,
+.defeat-backdrop-hosted .fixed-game,
+.defeat-backdrop-hosted #app,
+.defeat-backdrop-hosted #screen,
+.defeat-backdrop-hosted .defeat-full,
+.defeat-backdrop-hosted .defeat-full .defeat-illustration,
+html.scene-backdrop-hosted,
+.scene-backdrop-hosted .fixed-game,
+.scene-backdrop-hosted #app,
+.scene-backdrop-hosted #screen,
+.scene-backdrop-hosted .sorting-stage,
+.scene-backdrop-hosted .sorting-stage-minimal .sorting-clear-overlay,
+.scene-backdrop-hosted .result-full,
+.scene-backdrop-hosted .power-room,
+.scene-backdrop-hosted .finale,
+.scene-backdrop-hosted .campus-page {
+  background: transparent;
+}
+.scene-backdrop-hosted :is(.sorting-bg,.sorting-overlay,.finale-rays) {visibility: hidden}
+.scene-backdrop-hosted .sorting-clear-overlay {backdrop-filter: none}
+
+.sorting-stage-minimal .sorting-focus-board {
+  grid-template-rows: repeat(2,minmax(0,1fr));
+}
+.sorting-stage-minimal .sorting-bin-trashcan .sorting-bin-body {
+  align-content: center;
+  grid-template-rows: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.sorting-stage-minimal .sorting-bin-trashcan .sorting-bin-icon {
+  width: min(88%,200px);
+  height: 100%;
+  max-height: 185px;
+}
+.sorting-stage-minimal .sorting-bin-trashcan .sorting-bin-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sorting-stage-minimal .sorting-bin-trashcan strong {
+  min-width: 86px;
+  padding: 5px 11px;
+  font-size: clamp(12px,1.65cqw,24px);
+  border-bottom: 3px solid var(--bin-color);
+}
+
+.sorting-gem-art .power-gem,
+.result-full .result-crystal-art .power-gem {
+  inset: 12% 12%;
+  width: 76%;
+  height: 76%;
+  max-height: 265px;
+  margin: auto;
+}
+/* V21.40 — 得分遮罩、晶石展示區與底部操作列 */
+html:not(.scene-backdrop-hosted) .result-full::before {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg,#07142178,#06111fbd);
+  pointer-events: none;
+  content: '';
+}
+.sorting-stage-minimal .sorting-clear-score,
+.result-full .result-score-board {
+  background: linear-gradient(140deg,#213f57f5,#102b40fa);
+}
+.result-full .result-score-lines > div {
+  background: #21475be8;
+}
+
+.adventure-page.power-room {
+  padding: 58px clamp(18px,5cqw,64px) 16px;
+  grid-template-rows: auto auto minmax(0,1fr) auto auto;
+  gap: clamp(7px,1.5dvh,13px);
+}
+.power-room .power-tile {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr) auto;
+  align-content: stretch;
+}
+.power-room .collection-jewel {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+}
+.power-room .power-tile .power-gem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(65%,190px);
+  height: min(88%,190px);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+}
+.power-room .collection-jewel .reward-orbit {width: min(84%,185px)}
+.power-room .power-copy {width: 100%}
+.power-room .final-gate {
+  justify-self: center;
+  display: flex;
+  width: min(100%,980px);
+  padding: 6px 14px;
+}
+.power-room .final-gate > * {position: relative; z-index: 1}
+.power-room .final-gate .final-gem {
+  width: 46px;
+  height: 46px;
+}
+#app .power-room .adventure-actions .primary-btn:disabled {
+  color: #e4eaf0;
+  background: #506678;
+  border-color: #a7bec6;
+  box-shadow: none;
+  cursor: default;
+}
+
+.adventure-page.finale {
+  grid-template-rows: minmax(0,1fr);
+  padding: 55px 16px 16px;
+}
+.finale-card {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  align-self: stretch;
+  justify-self: center;
+  align-content: stretch;
+  min-height: 0;
+  gap: clamp(8px,1.6dvh,14px);
+}
+.finale-copy {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  text-shadow: 0 2px 4px #071e32;
+}
+.finale-copy h2 {font-size: clamp(23px,5.4dvh,44px)}
+.finale-copy h3 {font-size: clamp(16px,3.1dvh,25px)}
+.finale-copy p {font-size: clamp(11px,2.3dvh,18px)}
+.finale-card .fusion-visual {
+  position: relative;
+  width: min(94%,680px);
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.finale-card .fusion-visual > .final-gem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(67%,232px);
+  height: min(86%,232px);
+  aspect-ratio: auto;
+  animation: final-crystal-appear .5s 1.05s ease-out both;
+}
+@keyframes final-crystal-appear {
+  from {opacity: 0;transform: scale(.78)}
+  to {opacity: 1;transform: none}
+}
+.power-room .adventure-actions,
+.finale-card .adventure-actions {
+  align-self: end;
+  align-items: center;
+  min-height: 45px;
+  margin: 0;
+  animation: none;
+}
+@media (max-height: 450px) {
+  .adventure-page.power-room,
+  .adventure-page.finale {padding-top: 42px; padding-bottom: 8px}
+  .power-room .adventure-actions,
+  .finale-card .adventure-actions {min-height: 32px}
+  .power-room .final-gate .final-gem {width: 32px;height: 32px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale-card .fusion-visual > .final-gem {animation: none}
+}
+
+/* V21.41 — 在分類場景上疊加遮罩，為完整晶石與下方按鈕預留空間 */
+.sorting-stage-minimal[data-power] .sorting-clear-overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+.sorting-score-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,#071623bb,#06131be8);
+  pointer-events: none;
+}
+.scene-backdrop-hosted .sorting-score-scrim {
+  background: linear-gradient(180deg,#0716236b,#06131bbd);
+}
+.sorting-clear-burst {pointer-events: none}
+
+:is(.sorting-clear-overlay,.result-full) .score-scroll {
+  grid-template-rows: minmax(min-content,1fr);
+}
+.sorting-stage-minimal .sorting-clear-card {
+  grid-template-rows: auto minmax(min-content,1fr) auto;
+}
+.result-full .result-content {
+  grid-template-rows: auto minmax(min-content,1fr);
+}
+.result-full .result-crystal {
+  width: min(100%,460px);
+  grid-template-rows: minmax(min-content,1fr) auto auto;
+}
+.sorting-gem-art,
+.result-full .result-crystal-art {
+  width: min(100%,420px);
+  min-height: clamp(84px,20dvh,136px);
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding: clamp(8px,2dvh,18px);
+  overflow: visible;
+}
+.sorting-gem-feature {width: min(100%,420px)}
+.sorting-gem-art .power-gem,
+.result-full .result-crystal-art .power-gem {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: 290px;
+  max-height: 275px;
+  min-height: 0;
+  margin: 0;
+}
+.sorting-gem-art img,
+.result-full .result-crystal-art img {object-fit: contain}
+.sorting-gem-art .reward-orbit,
+.result-crystal-art .reward-orbit {width: 82%;max-width: 300px}
+
+.sorting-clear-overlay .score-actions,
+.result-full .score-actions {
+  align-self: end;
+  justify-self: center;
+  width: min(100%,740px);
+  padding-top: clamp(4px,1.3dvh,12px);
+  border-top: 1px solid #c1dded44;
+}
+
+/* V21.42: full-screen collection gallery, complete power tiles, stronger text contrast. */
+.scene-backdrop-hosted .power-room,
+.scene-backdrop-hosted .result-full,
+.scene-backdrop-hosted .sorting-stage-minimal .sorting-clear-overlay {
+  width:100%; height:100%; min-height:100%; box-sizing:border-box;
+}
+.power-room.adventure-page {
+  padding: clamp(42px,5dvh,64px) clamp(12px,2.5vw,36px) clamp(8px,1.5dvh,18px);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  gap: clamp(5px,1dvh,12px);
+  background-color:#06132c;
+}
+.power-room .power-grid {
+  width:100%; max-width:none; min-height:0;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:clamp(6px,1vw,14px);
+}
+.power-room .power-tile {min-height:0; padding:clamp(3px,.65vw,9px);}
+.power-room .power-tile .power-gem {width:min(76%,220px);height:min(92%,220px);}
+.power-room .power-copy {min-height:clamp(28px,5dvh,54px);justify-content:center;}
+.power-room .power-copy strong {font-size:clamp(11px,1.25vw,20px);line-height:1.2;white-space:normal;text-align:center;}
+.power-room .power-copy small {font-size:clamp(10px,.9vw,15px);color:#f2f7ff;text-shadow:0 2px 3px #000;}
+.power-room .adventure-heading h2 {font-size:clamp(22px,3vw,42px);}
+.power-room .adventure-counter {color:#fff;background:#04152eeF;border:1px solid #b6ddff;padding:5px 12px;border-radius:8px;}
+.power-room .power-progress {background:#06152deF;border:1px solid #b2dfff;}
+.power-room .final-gate {background:#04152ef2;border-color:#ffe19a;box-shadow:0 4px 18px #0008;}
+.power-room .final-gate strong,.power-room .final-gate small {color:#fff;text-shadow:0 2px 3px #000;}
+.result-full .result-score-board {background:linear-gradient(145deg,#06162df5,#071c3df5);border:2px solid #9bdcff;box-shadow:inset 0 0 0 2px #274a71,0 6px 20px #0008;}
+.result-full .result-score-lines > div {background:#071a35f5;border:1px solid #6eadd2;color:#f7fbff;}
+.result-full .result-score-lines span,.result-full .result-owned,.result-full .result-crystal>small {color:#f5fbff;text-shadow:0 2px 3px #000;}
+.result-full .result-banner small {color:#fff;background:#04152eeF;padding:4px 9px;border-radius:5px;}
+.sorting-stage-minimal .sorting-clear-card {background:linear-gradient(145deg,#06162df2,#071c3df2);border:2px solid #9bdcff;border-radius:14px;padding:clamp(8px,1.5vw,20px);box-shadow:0 8px 28px #0009;}
+@media(orientation:portrait){
+  .power-room .power-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));}
+  .power-room .power-tile .power-gem {width:min(70%,140px);height:min(84%,140px);}
+  .power-room .power-copy {min-height:30px;}
+  .power-room .power-copy strong {font-size:clamp(11px,2.7vw,16px);}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .power-room.adventure-page {padding-top:35px;padding-bottom:5px;gap:4px;}
+  .power-room .power-copy {min-height:22px;}
+  .power-room .power-copy strong {font-size:clamp(10px,1.15vw,16px);}
+  .power-room .power-copy small {font-size:10px;}
+  .power-room .final-gate {padding:3px 9px;}
+}
+

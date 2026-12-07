@@ -19,3 +19,22 @@ a.setGamePaused(true);assert(a.isGamePaused());assert(!bg.playing&&bg.muted);ass
 a.setGamePaused(false);assert(bg.playing&&!bg.muted);assert.equal(bg.currentTime,12);assert(!shot.playing);a.sfx('hit');assert(instances.at(-1).playing);
 a.setAudioSettings({musicEnabled:false,sfxEnabled:false});a.setGamePaused(true);a.setGamePaused(false);assert(!bg.playing);count=instances.length;a.sfx('hit');assert.equal(instances.length,count);
 console.log('PASS: explicit pause silence, no new SFX, resume position, saved mute preferences');
+
+const phrases=[];
+let cancellations=0;
+globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+globalThis.speechSynthesis={speak(phrase){phrases.push(phrase)},cancel(){cancellations++}};
+a.speakEffect('紙類');assert.equal(phrases.length,0);
+a.setAudioSettings({sfxEnabled:true,sfxVolume:40});
+a.speakEffect('紙類');
+assert.equal(phrases.at(-1).text,'紙類');
+assert.equal(phrases.at(-1).lang,'zh-TW');
+assert.equal(phrases.at(-1).volume,.4);
+a.speakEffect('一般垃圾');assert.equal(cancellations,1);
+a.setAudioSettings({sfxEnabled:false});assert.equal(cancellations,2);
+a.speakEffect('塑膠容器');assert.equal(phrases.length,2);
+a.setAudioSettings({sfxEnabled:true});a.speakEffect('塑膠容器');
+a.setGamePaused(true);assert.equal(cancellations,3);
+a.setGamePaused(false);a.speakEffect('紙類');
+a.stopSpokenEffect();assert.equal(cancellations,4);
+console.log('PASS: category voice follows volume, mute, pauses and scene cleanup');

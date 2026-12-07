@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 2048 1010" role="img" aria-labelledby="title">
+  <title id="title">嘉商彩色校園底圖</title>
+  <defs>
+    <pattern id="paving" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#eee0b9"/>
+      <path d="M0 12h24M12 0v12M0 12v12" stroke="#dccba6" fill="none" opacity=".42"/>
+    </pattern>
+    <pattern id="windows" width="30" height="22" patternUnits="userSpaceOnUse">
+      <rect x="5" y="5" width="18" height="11" rx="3" fill="#e7fbf5" opacity=".59"/>
+    </pattern>
+    <g id="tree">
+      <ellipse cx="5" cy="7" rx="18" ry="14" fill="#2c644c" opacity=".24"/>
+      <circle r="14" fill="#59945c"/>
+      <circle cx="-6" cy="-4" r="8" fill="#82af62"/>
+      <circle cx="5" cy="-6" r="7" fill="#9abc68"/>
+      <circle cx="6" cy="3" r="7" fill="#6b9f60"/>
+    </g>
+  </defs>
+  <rect x="0" y="90" width="2048" height="1010" rx="26" fill="#dfe5d1"/>
+  <!-- Campus outline and the activity-center lot across Xinsheng Road -->
+  <rect x="38" y="97" width="1514" height="998" rx="20" fill="#d7e9b6" stroke="#658b6b" stroke-width="6"/>
+  <rect x="62" y="120" width="1465" height="953" rx="11" fill="url(#paving)"/>
+  <path d="M1558 95h40v1000h-40M1598 321h423v35h-423" fill="#a2afb0"/>
+  <path d="M1578 110v972M1610 338h382" stroke="#fff2bf" stroke-width="3" stroke-dasharray="12 12"/>
+  <rect x="1608" y="104" width="396" height="212" rx="12" fill="#c8dfae" stroke="#93b49a" stroke-width="5"/>
+  <path d="M1640 279h336" stroke="#edecd1" stroke-width="20"/>
+  <use href="#tree" x="1667" y="138"/><use href="#tree" x="1940" y="158"/><use href="#tree" x="1800" y="263"/>
+  <rect x="1608" y="365" width="396" height="272" rx="12" fill="#e9ddb7" stroke="#9eae87" stroke-width="5"/>
+
+  <!-- Running track, courts, pool and reviewing stand -->
+  <rect x="142" y="128" width="476" height="199" rx="76" fill="#d9705e" stroke="#ad534c" stroke-width="7"/>
+  <rect x="161" y="147" width="438" height="161" rx="62" fill="none" stroke="#ffeada" stroke-width="3"/>
+  <rect x="177" y="164" width="406" height="126" rx="49" fill="#8eb972" stroke="#ffeada" stroke-width="4"/>
+  <path d="M379 165v124M252 201h254v53H252Z" stroke="#e5f2c6" stroke-width="3" fill="none"/>
+  <rect x="210" y="361" width="176" height="84" rx="7" fill="#d19f70" stroke="#f9e1bc" stroke-width="3"/>
+  <rect x="205" y="486" width="256" height="64" rx="7" fill="#8ab6a9" stroke="#e6f4d9" stroke-width="3"/>
+  <rect x="226" y="622" width="87" height="141" rx="7" fill="#91b29b" stroke="#e6f4d9" stroke-width="3"/>
+  <path d="M298 362v82M210 519h250M226 692h88" stroke="#f5eed1" stroke-width="2"/>
+  <rect x="402" y="350" width="118" height="99" rx="9" fill="#d99a5e" stroke="#9c714f" stroke-width="5"/>
+  <path d="M411 431h100m-100 7h100" stroke="#ffe8b5" stroke-width="3"/>
+  <rect x="226" y="799" width="141" height="204" rx="17" fill="#f7e9ce" stroke="#abbaa2" stroke-width="4"/>
+  <rect x="239" y="812" width="115" height="178" rx="9" fill="#65c8df" stroke="#4798b3" stroke-width="5"/>
+  <path d="M268 820v161m28-161v161m29-161v161" stroke="#e5fffc" stroke-width="3" stroke-dasharray="6 5"/>
+  <path d="M246 869q9-9 18 0t18 0m22 73q9-9 18 0t18 0" fill="none" stroke="#ecfffd" stroke-width="3"/>
+
+  <!-- Main building footprints copied from the reference outline -->
+  <g stroke-width="5" stroke-linejoin="round">
+    <path d="M648 146h92v-34h217v34h100v232H648Z" fill="#d89d62" stroke="#9d7554"/>
+    <rect x="664" y="163" width="376" height="194" rx="8" fill="#ecc88c"/>
+    <path d="M1143 160h75v-33h197v33h77v155h-349Z" fill="#88acaa" stroke="#678e88"/>
+    <rect x="1157" y="172" width="321" height="129" rx="8" fill="#a4c8bb"/>
+    <rect x="774" y="425" width="214" height="275" rx="10" fill="#d07d67" stroke="#965b54"/>
+    <rect x="789" y="441" width="184" height="244" rx="8" fill="#e19a81"/>
+    <path d="M322 619h87v-39h191v39h108v156H322Z" fill="#a49bc2" stroke="#7c759a"/>
+    <rect x="336" y="633" width="357" height="128" rx="6" fill="#bfb2d9"/>
+    <path d="M1054 555h440v522h-440V898h-51V711h51z M1114 711v187h276V711z" fill="#89b3cb" stroke="#678da5" fill-rule="evenodd"/>
+    <rect x="1120" y="718" width="262" height="172" rx="10" fill="#c0dca0" stroke="#aacb8b"/>
+    <rect x="416" y="871" width="262" height="132" rx="9" fill="#cda485" stroke="#987869"/>
+    <path d="M428 927l118-50 121 50v65H428Z" fill="#fff0cb" stroke="#ae9477"/>
+    <rect x="1665" y="396" width="334" height="228" rx="10" fill="#d2a78a" stroke="#a17e71"/>
+    <rect x="1681" y="413" width="302" height="195" rx="7" fill="#e9c3a4"/>
+  </g>
+  <g fill="url(#windows)" opacity=".7">
+    <path d="M677 180h350v70H677zm-8 100h366v67H669zm503-96h289v105h-289zM804 453h158v76H804zm0 126h158v91H804zm-447 64h318v101H357zM1069 568h401v123h-401zm0 357h401v126h-401zM1702 433h266v65h-266zm0 101h266v54h-266z"/>
+  </g>
+  <g fill="#c5c9b3" stroke="#929b84" stroke-width="4">
+    <rect x="90" y="365" width="66" height="139" rx="7"/>
+    <rect x="90" y="581" width="66" height="284" rx="7"/>
+    <rect x="99" y="899" width="58" height="110" rx="7"/>
+    <rect x="1098" y="331" width="151" height="181" rx="8"/>
+    <rect x="1392" y="373" width="47" height="97" rx="7"/>
+    <path d="M1284 428v-29l30-15 28 15v29Z"/>
+    <rect x="853" y="1032" width="87" height="54" rx="6" fill="#e5b176"/>
+  </g>
+  <g>
+    <use href="#tree" x="93" y="158"/><use href="#tree" x="96" y="252"/><use href="#tree" x="277" y="117"/>
+    <use href="#tree" x="570" y="392"/><use href="#tree" x="605" y="454"/><use href="#tree" x="733" y="435"/>
+    <use href="#tree" x="882" y="808"/><use href="#tree" x="940" y="838"/><use href="#tree" x="743" y="953"/>
+    <use href="#tree" x="179" y="962"/><use href="#tree" x="394" y="994"/><use href="#tree" x="719" y="1039"/>
+    <use href="#tree" x="1142" y="746"/><use href="#tree" x="1338" y="864"/>
+    <use href="#tree" x="1506" y="513"/><use href="#tree" x="1629" y="565"/><use href="#tree" x="1976" y="674"/>
+  </g>
+</svg>

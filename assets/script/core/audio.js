@@ -4,7 +4,7 @@ const defaults={musicEnabled:true,sfxEnabled:true,musicVolume:65,sfxVolume:90};
 let settings={...defaults};
 try{settings={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 for(const k of ['musicVolume','sfxVolume'])settings[k]=Math.max(0,Math.min(100,Number(settings[k])||0));
-let track='home', music=null, unlocked=false, gamePaused=false;const active=new Set();
+let track='home', music=null, unlocked=false, gamePaused=false, spokenEffect=null;const active=new Set();
 const url=(kind,name)=>new URL(`../../audio/${kind}/${name}.ogg`,import.meta.url).href;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(settings))}catch{}}
 function apply(){if(music){music.volume=settings.musicVolume/100;music.muted=gamePaused||!settings.musicEnabled}for(const a of active){a.volume=settings.sfxVolume/100;a.muted=gamePaused||!settings.sfxEnabled}}
@@ -18,11 +18,29 @@ export function setGamePaused(value){
     if(music){music.muted=true;music.pause()}
     // Discard old one-shot sounds rather than replaying stale combat effects on resume.
     for(const a of active){a.muted=true;a.pause();try{a.currentTime=0}catch{}}
-    active.clear();
+    active.clear();stopSpokenEffect();
   }else playMusic();
+}
+export function stopSpokenEffect(){
+  if(!spokenEffect)return;
+  spokenEffect=null;
+  globalThis.speechSynthesis.cancel();
+}
+export function speakEffect(text){
+  if(gamePaused||!unlocked||!settings.sfxEnabled||!settings.sfxVolume||
+    !globalThis.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return;
+  stopSpokenEffect();
+  const phrase=new SpeechSynthesisUtterance(text);
+  phrase.lang='zh-TW';
+  phrase.volume=settings.sfxVolume/100;
+  const done=()=>{if(spokenEffect===phrase)spokenEffect=null};
+  phrase.onend=done;
+  phrase.onerror=done;
+  spokenEffect=phrase;
+  globalThis.speechSynthesis.speak(phrase);
 }
 export function isGamePaused(){return gamePaused}
 export function getAudioSettings(){return {...settings}}
-export function setAudioSettings(patch){settings={...settings,...patch};for(const k of ['musicVolume','sfxVolume'])settings[k]=Math.max(0,Math.min(100,Number(settings[k])||0));persist();apply();playMusic()}
+export function setAudioSettings(patch){settings={...settings,...patch};for(const k of ['musicVolume','sfxVolume'])settings[k]=Math.max(0,Math.min(100,Number(settings[k])||0));if(!settings.sfxEnabled||!settings.sfxVolume)stopSpokenEffect();persist();apply();playMusic()}
 export function sfx(name){if(gamePaused||!unlocked||!settings.sfxEnabled||!settings.sfxVolume||typeof Audio==='undefined')return;const a=new Audio(url('sfx',name));a.volume=settings.sfxVolume/100;active.add(a);const remove=()=>active.delete(a);a.onended=remove;a.onerror=remove;a.play()?.catch(remove)}
 if(typeof window!=='undefined'){window.addEventListener('pointerdown',unlockAudio,{once:true});window.addEventListener('keydown',unlockAudio,{once:true})}

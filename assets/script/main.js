@@ -4,6 +4,7 @@ import {LEVELS} from './data.js';
 import {CONFIG} from './config.js';
 import {show,button,setChrome,openModal,closeModal} from './scene.js';
 import {POWERS} from '../data/powers.js';
+import {CAMPUS_LOCATIONS,campusPosition} from '../data/campusMap.js';
 import {load,record,collection,claimFinal,saveSummary,ensureGame} from './systems/save.js';
 import {battle} from './scenes/battleScene.js';
 import {sorting} from './scenes/sortingScene.js';
@@ -42,11 +43,9 @@ function rules(){
       </div>
       <div class="rules-skills">
         <article class="rules-skill recycle-skill">
-          <img src="assets/img/garbage/newspaper.svg" alt="">
           <div><h3><kbd>A</kbd> 資源回收技能</h3><p>攻擊資源回收類怪物。</p></div>
         </article>
         <article class="rules-skill general-skill">
-          <img src="assets/img/garbage/receipt.svg" alt="">
           <div><h3><kbd>S</kbd> 一般垃圾技能</h3><p>攻擊一般垃圾類怪物。</p></div>
         </article>
       </div>
@@ -58,18 +57,104 @@ function rules(){
 
 function adventureChrome(){setMusic('home');setChrome({onHome:home,onRecord:showRecords,onPause:null,pauseEnabled:false});}
 function stageInfo(){
-  adventureChrome();const c=collection();
-  show(`<section class="adventure-page stage-map"><header class="adventure-heading"><div><small>RECYCLE ADVENTURE</small><h2>選擇關卡</h2></div><span class="adventure-counter">${c.count} / ${c.total} 資源回收之力</span></header><div class="adventure-grid">${POWERS.map(p=>{const l=levelFor(p.id),owned=c.owned.includes(p.id);return `<button class="adventure-tile stage-tile ${l?'':'pending'} ${owned?'owned':''}" id="stage${p.id}" ${l?'':'disabled'} style="--power-color:${p.color}">${l?`<img src="${l.background}" alt="">`:''}<span class="tile-number">${stageNumber(p.id)}</span><span class="tile-state">${owned?'✓ 已通關':l?'可挑戰':'製作中'}</span><span class="tile-label"><strong>${l?.name||'尚未開放'}</strong><small>${l?p.name:'預留關卡'}</small></span></button>`}).join('')}</div><div class="adventure-actions"><button id="homeBack" class="ghost-btn">返回首頁</button><button id="powerEntry" class="primary-btn">資源回收之力收藏</button></div></section>`);
-  LEVELS.forEach(l=>button('stage'+l.id,()=>start(l)));button('homeBack',home);button('powerEntry',powerRoom);
+  adventureChrome();
+  const c=collection();
+  show(`
+    <section class="adventure-page stage-map campus-page">
+      <header class="adventure-heading">
+        <h2>嘉商校園地圖</h2>
+        <span class="adventure-counter">${c.count} / ${c.total} 資源回收之力</span>
+      </header>
+      <div class="campus-board" aria-label="嘉商校園選關圖">
+        <img src="assets/img/ui/campus-map.svg" alt="">
+        ${CAMPUS_LOCATIONS.map(location=>{
+          const level=levelFor(location.id);
+          const passed=c.owned.includes(location.id);
+          const pin=`style="${campusPosition(location)}"`;
+          return level
+            ? `<button class="campus-pin stage-tile ${passed?'owned':''}" ${pin} id="stage${location.id}"><span>${location.name}</span><small>${passed?'已通關':'可挑戰'}</small></button>`
+            : `<span class="campus-pin campus-future" ${pin}><span>${location.name}</span><small>未開放</small></span>`;
+        }).join('')}
+        <span class="campus-street campus-street-east">民樂街</span>
+        <span class="campus-street campus-street-main">新生路</span>
+        <span class="campus-gate">校門</span>
+      </div>
+      <div class="adventure-actions">
+        <button id="homeBack" class="ghost-btn">返回首頁</button>
+        <button id="powerEntry" class="primary-btn">資源回收之力收藏</button>
+      </div>
+    </section>`);
+  LEVELS.forEach(level=>button('stage'+level.id,()=>start(level)));
+  button('homeBack',home);
+  button('powerEntry',powerRoom);
 }
 function powerRoom(){
-  adventureChrome();const c=collection();
-  show(`<section class="adventure-page power-room"><header class="adventure-heading"><div><small>RESOURCE RECYCLING POWER</small><h2>資源回收之力收藏</h2></div><span class="adventure-counter">${c.count} / ${c.total}</span></header><div class="power-progress" role="progressbar" aria-label="資源回收之力蒐集進度" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.count}"><i style="width:${c.count/c.total*100}%"></i></div><div class="adventure-grid power-grid">${POWERS.map(p=>{const owned=c.owned.includes(p.id),l=levelFor(p.id);return `<div class="adventure-tile power-tile ${owned?'owned':'pending'}" style="--power-color:${p.color}"><div class="collection-jewel"><span class="reward-orbit"></span>${gem(p,owned)}</div><div class="power-copy"><strong class="reward-ribbon">${p.name}</strong><small>${owned?'已獲得':l?'尚未獲得':'尚未開放'}</small></div></div>`}).join('')}</div><div class="final-gate"><span class="power-gem final-gem ${c.ready?'':'unowned'}"><img src="assets/img/ui/power-final.png" alt=""></span><div><strong>最終資源回收之力</strong><small>${c.final?'已獲得 · 遊戲破關':c.ready?`${c.total} 種力量已集齊！`:`集齊 ${c.total} 種力量即可解鎖`}</small></div><button class="primary-btn" id="finalEntry" ${c.ready?'':'disabled'}>${c.final?'重看結局':c.ready?'喚醒最終之力':'尚未解鎖'}</button></div><div class="adventure-actions"><button id="powerBack" class="ghost-btn">返回首頁</button><button id="powerStages" class="secondary-btn">選擇關卡</button></div></section>`);
-  button('powerBack',home);button('powerStages',stageInfo);if(c.ready)button('finalEntry',finale);
+  adventureChrome();
+  const c=collection();
+  const status=c.final?'已獲得 · 遊戲破關':c.ready?`${c.total} 種力量已集齊！`:`集齊 ${c.total} 種力量即可解鎖`;
+  const action=c.final?'重看結局':c.ready?'喚醒最終之力':'尚未解鎖';
+  show(`
+    <section class="adventure-page power-room">
+      <header class="adventure-heading">
+        <div><small>RESOURCE RECYCLING POWER</small><h2>資源回收之力收藏</h2></div>
+        <span class="adventure-counter">${c.count} / ${c.total}</span>
+      </header>
+      <div class="power-progress" role="progressbar" aria-label="資源回收之力蒐集進度" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.count}">
+        <i style="width:${c.count/c.total*100}%"></i>
+      </div>
+      <div class="adventure-grid power-grid">
+        ${POWERS.map(p=>{
+          const owned=c.owned.includes(p.id),level=levelFor(p.id);
+          return `<div class="adventure-tile power-tile ${owned?'owned':'pending'}" style="--power-color:${p.color}">
+            <div class="collection-jewel"><span class="reward-orbit"></span>${gem(p,owned)}</div>
+            <div class="power-copy"><strong class="reward-ribbon">${p.name}</strong><small>${owned?'已獲得':level?'尚未獲得':'尚未開放'}</small></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="final-gate">
+        <span class="power-gem final-gem ${c.ready?'':'unowned'}"><img src="assets/img/ui/power-final.png" alt=""></span>
+        <div><strong>最終資源回收之力</strong><small>${status}</small></div>
+      </div>
+      <footer class="adventure-actions">
+        <button id="powerBack" class="ghost-btn">返回首頁</button>
+        <button class="primary-btn" id="finalEntry" ${c.ready?'':'disabled'}>${action}</button>
+        <button id="powerStages" class="secondary-btn">選擇關卡</button>
+      </footer>
+    </section>`);
+  button('powerBack',home);
+  button('powerStages',stageInfo);
+  if(c.ready)button('finalEntry',finale);
 }
+
 function finale(){
-  if(!claimFinal()){powerRoom();return}adventureChrome();sfx('clear');
-  show(`<section class="adventure-page finale"><div class="finale-rays" aria-hidden="true"></div><div class="finale-card"><div class="fusion-visual" aria-hidden="true"><div class="fusion-fragments">${POWERS.map((p,i)=>`<span class="fusion-piece" style="--angle:${360*i/POWERS.length}deg;--reverse:${-360*i/POWERS.length}deg">${gem(p)}</span>`).join('')}</div><div class="fusion-flash"></div><span class="power-gem final-gem"><img src="assets/img/ui/power-final.png" alt=""></span></div><small>MISSION COMPLETE · ${POWERS.length} / ${POWERS.length}</small><h2>最終資源回收之力</h2><h3>遊戲破關！</h3><p>所有資源回收之力匯聚，嘉商校園恢復整潔！</p><div class="adventure-actions"><button id="finalHome" class="ghost-btn">返回首頁</button><button id="finalCollection" class="primary-btn">查看收藏</button></div></div></section>`);button('finalHome',home);button('finalCollection',powerRoom);
+  if(!claimFinal()){powerRoom();return}
+  adventureChrome();
+  sfx('clear');
+  show(`
+    <section class="adventure-page finale">
+      <div class="finale-rays" aria-hidden="true"></div>
+      <div class="finale-card">
+        <header class="finale-copy">
+          <small>MISSION COMPLETE · ${POWERS.length} / ${POWERS.length}</small>
+          <h2>最終資源回收之力</h2>
+          <h3>遊戲破關！</h3>
+          <p>所有資源回收之力匯聚，嘉商校園恢復整潔！</p>
+        </header>
+        <div class="fusion-visual">
+          <div class="fusion-fragments" aria-hidden="true">
+            ${POWERS.map((p,i)=>`<span class="fusion-piece" style="--angle:${360*i/POWERS.length}deg;--reverse:${-360*i/POWERS.length}deg">${gem(p)}</span>`).join('')}
+          </div>
+          <div class="fusion-flash" aria-hidden="true"></div>
+          <span class="power-gem final-gem"><img src="assets/img/ui/power-final.png" alt="喚醒後的最終資源回收水晶"></span>
+        </div>
+        <footer class="adventure-actions">
+          <button id="finalHome" class="ghost-btn">返回首頁</button>
+          <button id="finalCollection" class="primary-btn">查看收藏</button>
+        </footer>
+      </div>
+    </section>`);
+  button('finalHome',home);
+  button('finalCollection',powerRoom);
 }
 
 function start(l){
@@ -77,7 +162,7 @@ function start(l){
   battle(l,{records:showRecords,exit:home,lose:score=>{
     setMusic('home');sfx('lose');
     setChrome({onHome:home,onRecord:showRecords,onPause:null,pauseEnabled:false});
-    show(`<section class="panel defeat-scene defeat-full" data-stage="${l.id}"><div class="defeat-illustration" role="img" aria-label="主角在${l.id===2?'弘道樓前':'中正堂前'}跪地痛哭"></div><div class="defeat-copy"><h2>挑戰<span>失敗</span></h2><div class="defeat-live-score"><small>本次得分</small><strong>${score}</strong></div><div class="toolbar"><button id="retry" class="primary-btn">♻ 重新挑戰</button><button id="backHome" class="ghost-btn">⌂ 返回首頁</button></div></div></section>`);
+    show(`<section class="defeat-view" data-stage="${l.id}" aria-label="挑戰失敗"><img class="defeat-art" src="assets/img/ui/${l.id===2?'defeat-hero-hongdao.webp':'defeat-hero-scene.webp'}" alt="主角在${l.id===2?'弘道樓':'中正堂'}前跪地痛哭"><div class="defeat-content"><h2>挑戰<span>失敗</span></h2><div class="defeat-points"><small>本次得分</small><strong>${score}</strong></div><div class="defeat-actions"><button id="retry" type="button">重新挑戰</button><button id="backHome" type="button">返回首頁</button></div></div></section>`);
     button('retry',()=>start(l));button('backHome',home);
   },win:score=>{
     setMusic('home');
@@ -120,11 +205,11 @@ function result(l,total,earned,reward){
             </div>
           </div>
         </div>
-        <div class="toolbar score-actions">
+        <footer class="toolbar score-actions">
           <button id="resultPowers" class="primary-btn">${c.ready&&!c.final?'喚醒最終之力':'查看資源回收之力'}</button>
           <button id="retry" class="ghost-btn">再次挑戰</button>
           <button id="homeBtn2" class="ghost-btn">選擇關卡</button>
-        </div>
+        </footer>
       </div>
     </section>`);
   button('resultPowers',c.ready&&!c.final?finale:powerRoom);button('retry',()=>start(l));button('homeBtn2',stageInfo);

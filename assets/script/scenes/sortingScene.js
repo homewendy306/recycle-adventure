@@ -1,4 +1,4 @@
-import {sfx} from '../core/audio.js';
+import {sfx,speakEffect,stopSpokenEffect} from '../core/audio.js';
 import {show,screen,onLeave} from '../scene.js';
 import {GARBAGE,CATEGORIES} from '../data.js';
 import {POWERS} from '../../data/powers.js';
@@ -56,6 +56,7 @@ export function sorting(level,score,done,onComplete){
     </div>
 
     <div class="sorting-clear-overlay" id="sortingClear" hidden>
+      <div class="sorting-score-scrim" aria-hidden="true"></div>
       <div class="sorting-clear-burst" aria-hidden="true"></div>
       <div class="score-scroll">
         <div class="sorting-clear-card">
@@ -73,9 +74,9 @@ export function sorting(level,score,done,onComplete){
           <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
         </div>
       </div>
-      <div class="toolbar score-actions">
+      <footer class="toolbar score-actions">
         <button id="finishStageBtn" class="primary-btn">查看成績</button>
-      </div>
+      </footer>
     </div>
   </section>`);
 
@@ -83,7 +84,7 @@ export function sorting(level,score,done,onComplete){
   let active=true;
   const timers=new Set();
   const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(active&&stage.isConnected)fn()},ms);timers.add(t);};
-  onLeave(()=>{active=false;for(const t of timers)clearTimeout(t);timers.clear()});
+  onLeave(()=>{active=false;for(const t of timers)clearTimeout(t);timers.clear();stopSpokenEffect()});
   const progressEl=document.getElementById('progress');
   const earnedEl=document.getElementById('sortingEarned');
   const clearEl=document.getElementById('sortingClear');
@@ -175,7 +176,14 @@ export function sorting(level,score,done,onComplete){
         ],{duration:345,easing:'cubic-bezier(.22,.45,.47,1)',fill:'forwards'});
         later(()=>flying.remove(),355);
       }
-      card.classList.remove('selected','wrong-shake');card.classList.add('sorted');card.draggable=false;card.tabIndex=-1;card.setAttribute('aria-hidden','true');
+      card.classList.remove('selected','wrong-shake');
+      card.classList.add('sorted');
+      card.draggable=false;
+      card.tabIndex=-1;
+      card.setAttribute('aria-hidden','true');
+      later(()=>{
+        if(card.isConnected) card.remove();
+      },360);
     }
     if(!remaining.size){
       // Commit as soon as the final item is sorted, even if the player leaves before the animation.
@@ -197,7 +205,17 @@ export function sorting(level,score,done,onComplete){
   for(const b of screen.querySelectorAll('.sorting-bin')){
     b.ondragover=e=>{e.preventDefault();b.classList.add('drop-ready');e.dataTransfer.dropEffect='move'};
     b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove('drop-ready')};
-    b.ondrop=e=>{e.preventDefault();b.classList.remove('drop-ready');place(e.dataTransfer.getData('text/plain'),b.dataset.cat,{x:e.clientX,y:e.clientY})};
-    b.onclick=()=>place(selected,b.dataset.cat);
+    b.ondrop=e=>{
+      e.preventDefault();
+      b.classList.remove('drop-ready');
+      const id=e.dataTransfer.getData('text/plain');
+      if(active&&!finished&&remaining.has(id))speakEffect(CATEGORIES[b.dataset.cat].name);
+      place(id,b.dataset.cat,{x:e.clientX,y:e.clientY});
+    };
+    b.onclick=()=>{
+      if(!active||finished)return;
+      speakEffect(CATEGORIES[b.dataset.cat].name);
+      place(selected,b.dataset.cat);
+    };
   }
 }

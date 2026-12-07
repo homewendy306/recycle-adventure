@@ -50,10 +50,10 @@ export const GARBAGE = {
     "image": "assets/img/garbage/chopsticks.svg"
   },
   "wrapper": {
-    "name": "零食包裝袋",
+    "name": "糖果包裝紙",
     "category": "general",
     "icon": "🍬",
-    "description": "零食包裝袋：一般垃圾。依一般垃圾規定處理。",
+    "description": "糖果包裝紙：一般垃圾。依一般垃圾規定處理。",
     "image": "assets/img/garbage/wrapper.svg"
   },
   "bottle": {

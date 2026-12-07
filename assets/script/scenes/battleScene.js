@@ -327,7 +327,7 @@ export function battle(level,callbacks){
           ctx.restore();
         }
         bar(e.x-28,e.y-88-bob,56,e.hp/e.maxHP);
-        drawMonsterName(G[e.garbageId].name,e.x,e.y-113-bob);
+        if(e.x>=cam&&e.x<cam+C.width)drawMonsterName(G[e.garbageId].name,e.x,e.y-113-bob);
       }
     }else{
       shadow(ctx,boss.x,boss.y,160);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>垃圾分類大冒險 V21.24 · 嘉商校園冒險</title>
+  <title>垃圾分類大冒險 V21.51 · 嘉商校園冒險</title>
   <meta name="description" content="探索嘉商校園、擊敗垃圾怪物、蒐集資源回收之力的 2D 教育冒險遊戲。">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -19,26 +19,15 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/img/ui/favicon.png" sizes="256x256">
   <link rel="apple-touch-icon" href="assets/img/ui/favicon.png">
-  <link rel="preload" href="assets/font/campus-tc-bold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/style/index.css">
+  <link rel="stylesheet" href="assets/style/viewport.css?v=21.51">
+  <link rel="stylesheet" href="assets/style/defeat.css?v=21.51">
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button aria-label="首頁" title="首頁" id="btnHome" class="chrome-btn"><span aria-hidden="true">🏠</span><span class="chrome-label">首頁</span></button>
-        <button id="btnSound" class="chrome-btn"><span aria-hidden="true">🔊</span><span class="chrome-label">音效</span></button>
-      </div>
-      <div class="topbar-right">
-        <button aria-label="紀錄" title="紀錄" id="btnRecord" class="chrome-btn"><span aria-hidden="true">📘</span><span class="chrome-label">紀錄</span></button>
-        <button id="btnFullscreen" class="chrome-btn" aria-label="全螢幕" title="全螢幕"><span aria-hidden="true">⛶</span><span class="chrome-label">全螢幕</span></button>
-        <button aria-label="暫停" title="暫停" id="btnPause" class="chrome-btn"><span aria-hidden="true">⏸</span><span class="chrome-label">暫停</span></button>
-      </div>
-    </header>
-    <main id="screen"></main>
-    <div id="fullscreenNotice" role="status" hidden></div>
-    <div id="overlay" class="overlay-root" hidden></div>
+  <div class="viewport-fit">
+    <iframe id="gameFrame" src="game.html?v=21.51" width="1280" height="710" title="垃圾分類大冒險" allow="fullscreen; autoplay" allowfullscreen></iframe>
   </div>
-  <script type="module" src="assets/script/main.js"></script>
+  <div id="defeatHost" hidden></div>
+  <noscript>請啟用 JavaScript 後再開啟遊戲。</noscript>
+  <script type="module" src="assets/script/core/viewport.js?v=21.51"></script>
 </body>
 </html>

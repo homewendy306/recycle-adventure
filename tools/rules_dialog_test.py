@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 import re
 css=(ROOT/'assets/style/index.css').read_text()
-html=(ROOT/'index.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js"></script>','')
+html=(ROOT/'game.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js"></script>','')
 def source(path):
     t=(ROOT/path).read_text()
     return re.sub(r'^import .*?;\n','',t,flags=re.M).replace('export const ','const ').replace('export function ','function ')
@@ -34,8 +34,7 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.set_default_timeout(4500)
         page.set_content(html);page.add_script_tag(content='(()=>{'+script+';})();')
         page.locator('#rules').click();assert page.locator('.rules-dialog').is_visible();assert page.locator('.rules-skill').count()==2;assert page.locator('#back').inner_text()=='關閉';assert page.locator('.rules-intro').count()==0
-        images=page.locator('.rules-skill img')
-        assert images.count()==2 and images.evaluate_all('(imgs)=>imgs.every(i=>i.complete && i.naturalWidth>0)')
+        assert page.locator('.rules-dialog img').count()==0
         skills=page.locator('.rules-skills').inner_text()
         assert '第一關' not in skills and '第二關' not in skills
         b=page.locator('#back').bounding_box();m=page.locator('.modal-card').bounding_box();print(w,h,'modal',m,'close',b,flush=True)
