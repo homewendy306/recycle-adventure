@@ -35,8 +35,11 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
   dialog.innerHTML = `
     <div class="chest-machine">
       <header class="chest-slots-header">
-        <h2 id="chestSlotsTitle" class="sr-only">資源回收拉霸機</h2>
         <span class="chest-slots-mark" role="img" aria-label="資源回收">♻︎</span>
+        <div class="chest-slots-titlebox">
+          <h2 id="chestSlotsTitle">資源回收拉霸機</h2>
+          <p class="chest-slots-subtitle">拉出補給獎勵，強化你的校園戰力！</p>
+        </div>
       </header>
       <img class="chest-slot-mascot chest-slot-mascot-left" src="${symbols[0].src}" alt="" draggable="false">
       <img class="chest-slot-mascot chest-slot-mascot-right" src="${symbols[1 % symbols.length].src}" alt="" draggable="false">
@@ -80,7 +83,7 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
     if (dialog.dataset.state !== 'ready') return;
     dialog.dataset.state = 'pull';
     lever.disabled = true;
-    instruction.textContent = '轉動中…';
+    instruction.textContent = '轉動中…請稍候';
     playSound('click');
     const result = strips.map(() => pick());
 
