@@ -1,4 +1,7 @@
 export const MONSTERS = {
+  mirror:{garbageId:"mirror",hp:80,damage:8,speed:50,ai:"patrol"},
+  teaFoil:{garbageId:"teaFoil",hp:80,damage:8,speed:50,ai:"patrol"},
+  plasticFilm:{garbageId:"plasticFilm",hp:80,damage:8,speed:50,ai:"patrol"},
   "newspaper": {
     "garbageId": "newspaper",
     "hp": 65,

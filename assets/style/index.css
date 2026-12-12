@@ -2963,3 +2963,120 @@ html:not(.scene-backdrop-hosted) .result-full::before {
   .chest-slot-mascot-left { left: -2%; }
   .chest-slot-mascot-right { right: -1%; }
 }
+
+.reward-scene[data-power="metal"],.sorting-stage-minimal[data-power="metal"] .sorting-clear-overlay{background-image:url("../img/ui/crystal-stage-metal.svg")}
+.sorting-stage-minimal[data-power="metal"] .sorting-clear-overlay,.result-full[data-power="metal"]{--score-glow:#b6c8ff}
+
+/* V21.59 — notebook rules and original capsule-machine cabinet */
+#app .modal-card:has(.rule-notebook){width:min(1040px,94%);max-width:1040px;padding:16px 20px 13px;border:6px solid #3179c8;border-radius:28px;background:linear-gradient(180deg,#eaf6ff,#b4d9ff);box-shadow:0 0 0 3px #fff,0 9px 0 #164775,0 18px 36px #071a3e90,inset 0 0 0 3px #edfaff;overflow:auto;color:#153c65}
+#app .rule-notebook{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;width:100%;padding:0;align-content:start;isolation:isolate}
+#app .rule-notebook::before{display:none}
+#app .rules-banner{display:flex;justify-content:center;align-items:center;gap:16px;position:relative;width:100%;padding:8px 0;background:linear-gradient(180deg,#6ec4ff,#2e79cc);border:3px solid #e5f5ff;border-radius:16px;box-shadow:0 3px #235b9c}
+#app .rules-banner h2{margin:0;padding:0;background:none;box-shadow:none;border:0;font-size:46px;line-height:1.15;font-weight:1000;letter-spacing:.07em;color:#fff0a4;-webkit-text-stroke:1.2px #173c78;text-shadow:0 3px #173c78,0 5px #18385d}
+#app .rules-banner h2::before{content:none}
+.rule-recycle{display:grid;place-items:center;width:67px;height:63px;border:3px solid #234b82;background:#fffbe7;color:#17863b;font:bold 49px 'Segoe UI Symbol',sans-serif;transform:rotate(-9deg);border-radius:9px;box-shadow:0 3px #183d68}
+.rule-leaf{color:#e6ffa0;font-size:39px;text-shadow:2px 3px #35742a}
+.rule-columns{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;width:100%;min-width:0}
+.rule-sheet{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px 12px 12px;border:2px solid #9abbdc;border-radius:15px;background:repeating-linear-gradient(0deg,transparent 0 23px,#c9dcf040 24px 25px),repeating-linear-gradient(90deg,transparent 0 23px,#c9dcf040 24px 25px),#fffdf3;box-shadow:0 4px 0 #739fc6}
+.rule-sheet .rule-tab{align-self:flex-start;margin:0 0 4px 5px;padding:5px 16px;background:linear-gradient(#fff8db,#e9d3a5);border:1px solid #b9a576;transform:rotate(-2deg);border-radius:4px;color:#1b3d72;font-size:23px;font-weight:900;box-shadow:0 2px 0 #bca16c}
+#app .rule-notebook .control-grid{display:grid;width:100%;grid-template-columns:1fr;gap:4px}
+#app .rule-notebook .control-grid>div{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:8px;padding:3px 8px;text-align:left;border-radius:10px;background:#dfedfa;border:0;font-size:16px;font-weight:800;color:#16375e;min-height:38px;box-shadow:none}
+.rule-keys{display:flex;gap:4px;align-items:center;justify-content:flex-start}
+#app .rule-notebook kbd{display:inline-grid;place-items:center;min-width:27px;padding:3px 5px;background:linear-gradient(#4592d3,#173c71);color:#fff;border:2px solid #f0f8ff;outline:1px solid #17395e;border-radius:6px;font:800 15px/1.1 system-ui,sans-serif;box-shadow:0 2px #103252}
+#app .rule-notebook .rules-skills{display:grid;grid-template-columns:1fr;gap:10px;width:100%;padding:0}
+#app .rule-notebook .rules-skill{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:4px;align-items:center;min-height:103px;padding:12px 12px;border:2px solid #4c9f65;border-radius:16px;background:linear-gradient(135deg,#efffe8,#c7eed4);box-shadow:inset 0 0 0 3px #fff9;text-align:left}
+#app .rule-notebook .general-skill{border-color:#8e68c9;background:linear-gradient(135deg,#f8eeff,#dcd0f7)}
+#app .rule-notebook .rules-skill::after{display:none}
+#app .rule-notebook .rules-skill h3{display:flex;align-items:center;gap:8px;margin:0;color:#174e38;font-size:25px;white-space:nowrap}
+#app .rule-notebook .general-skill h3{color:#4e347f}
+#app .rule-notebook .rules-skill p{margin:7px 0 0;color:#193b50;font-size:15px;font-weight:700;line-height:1.35}
+#app .rule-notebook .rules-skill img{width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 3px 2px #24445b44)}
+#app .rule-notebook .rules-tip{margin:0;padding:9px 11px;border:1px solid #e1c87d;border-radius:11px;background:#fff5cc;color:#624319;font-size:15px;text-align:left;line-height:1.4;font-weight:800}
+#app .rule-notebook .rules-tip b{color:#885515}#app .rule-notebook .rules-tip small{font-size:12px;font-weight:600}
+#app .rule-notebook .toolbar{margin:0;display:flex;justify-content:center}
+#app .rule-notebook #back{background:linear-gradient(#66baff,#206cc2 55%,#164a98);border:3px solid white;outline:2px solid #123e78;color:#fff;font-size:24px;min-width:230px;padding:8px 26px;border-radius:30px;box-shadow:0 4px #174b79;text-shadow:0 2px #164475}
+/* Fixed game stage is normally 1280x710. Small standalone fallback remains scrollable. */
+@media(max-width:800px){#app .rule-columns{grid-template-columns:1fr}#app .rules-banner h2{font-size:30px}#app .rule-recycle{width:45px;height:45px;font-size:33px}#app .rule-notebook .control-grid>div{font-size:13px;grid-template-columns:120px 1fr}#app .rule-notebook .rules-skill{min-height:74px;grid-template-columns:1fr 65px}#app .rule-notebook .rules-skill img{width:65px;height:65px}}
+/* Capsule machine: cream/black trim, golden rounded cabinet, red ball lever, clear window and a physical chute. */
+#app .dialog.chest-slots{--cabinet-ink:#24232a;--lever-bay:100px;width:min(850px,96%);padding:8px 10px;overflow:visible;background:none;border:0;box-shadow:none}
+#app .chest-machine{margin:0 100px 0 100px;padding:18px 24px 20px;max-width:620px;border:5px solid #26242a;border-radius:48px 48px 24px 24px;background:linear-gradient(110deg,#fff0a1 0%,#ffd34d 22%,#f2a629 73%,#d78118 100%);box-shadow:0 0 0 3px #fff9d7,0 8px 0 #573916,0 12px 0 #24232a,0 17px 25px #15132399,inset 0 0 0 4px #fff4ad;overflow:visible}
+#app .chest-machine::before,#app .chest-machine::after{display:none}
+#app .chest-slots-header{position:relative;display:grid;place-items:center;grid-template-columns:1fr;height:74px;margin:-35px 0 9px;z-index:2}
+#app .chest-slots-mark{width:110px;aspect-ratio:1;border:5px solid #25242a;border-radius:50%;font-size:65px;background:linear-gradient(#fffdf1,#f9eac3);color:#23883c;box-shadow:0 0 0 3px #fff,0 5px #805b25}
+#app .gacha-bolt{position:absolute;width:31px;aspect-ratio:1;bottom:2px;border:3px solid #4b3525;border-radius:50%;background:radial-gradient(circle at 36% 26%,#fff 0 13%,#fff6b4 15% 38%,#e4a331 42% 65%,#986124 70%)}
+#app .bolt-left{left:14%}#app .bolt-right{right:14%}
+#app .chest-slots-body{padding:12px 13px 9px;border:4px solid #362b28;border-radius:23px;background:linear-gradient(#fff9d1,#eaba48);box-shadow:inset 0 0 0 3px #fff2b7,0 4px #996121}
+#app .chest-slot-reels{--cell-height:142px;gap:5px;padding:7px;border:4px solid #241d24;border-radius:15px;background:#221c23;box-shadow:0 0 0 3px #fff4b3,0 5px 6px #63401955}
+#app .chest-slot-reel{border:2px solid #4e4348;border-radius:5px;background:linear-gradient(#b6b5b4,#fffdf4 24%,#fffdf4 70%,#c7bfb1)}
+#app .chest-slot-cell img{width:90%;height:90%;object-fit:contain}
+#app .chest-slot-cell{padding:4px;align-content:center}
+#app .gacha-front{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:12px;margin:10px 0 0}
+#app .gacha-light{display:block;height:31px;border:3px solid #78471e;border-radius:7px;background:linear-gradient(#fff5a0,#f9b638 45%,#e58120);box-shadow:0 3px #986022,inset 0 2px #fffbdf}
+#app .chest-slot-dispenser{width:100%;height:104px;margin:0;border:4px solid #2a2629;border-radius:13px;background:linear-gradient(#1d1b24,#443b41 56%,#856b4e);box-shadow:inset 0 6px 7px #0009,0 2px #fff1ac}
+#app .chest-slot-dispenser::before{background:#11101a;inset:8px 14% auto;height:9px}
+#app .chest-slot-capsule{width:74px;--capsule:#d878d7;filter:drop-shadow(0 3px 2px #130e20)}
+#app .chest-slot-capsule::before{background:radial-gradient(ellipse at 27% 31%,white 0 11%,#fff9 13% 24%,transparent 27%),linear-gradient(135deg,#f8faff,#c8c6e7 65%,#9890bc);border:3px solid #33263f}
+#app .chest-slot-capsule::after{border:3px solid #33263f}
+#app .chest-slot-mascot{width:139px;max-width:none;bottom:12px;z-index:3;filter:drop-shadow(0 4px 1px #2e224e70)}
+#app .chest-slot-mascot-left{left:-108px;transform:rotate(-7deg)}#app .chest-slot-mascot-right{right:-100px;transform:scaleX(-1) rotate(-6deg)}
+#app .dialog.chest-slots button.chest-slot-lever{--pivot-size:40px;top:15%;bottom:16%;left:100%;width:100px;z-index:5}
+#app .chest-slot-pivot{background:radial-gradient(circle at 37% 28%,#fff2b5,#e5a637 45%,#926021 70%);border:4px solid #29232a}
+#app .chest-slot-arm{height:108px;width:16px;left:12px;background:linear-gradient(90deg,#454752,#e7e9ef 35%,#9295a0 72%,#47444e);border:3px solid #2a252e}
+#app .chest-slot-arm::before{width:55px;background:radial-gradient(circle at 29% 24%,#fff 0 8%,#ff8982 9% 20%,#fa453b 30% 58%,#9c211d 90%);border:4px solid #2b2329}
+#app .chest-slots[data-state="spin"] .gacha-light,#app .chest-slots[data-state="drop"] .gacha-light{animation:gacha-lamp .36s infinite alternate}
+@keyframes gacha-lamp{to{background:#fff7a3;box-shadow:0 0 18px #ffda42,0 0 8px #fff}}
+#app .chest-slots p.chest-slots-result{margin-top:22px;color:#fff4bf;font-size:20px;text-shadow:0 2px #192438;min-height:1.5em}
+#app .chest-slot-actions{min-height:42px}
+#app .chest-slot-actions p{color:#fff;font-weight:900;font-size:19px}
+#app .chest-slots button.chest-slots-button{background:linear-gradient(#fff6c0,#ffca44);border:3px solid #fff3bb;color:#362d38;font-size:20px;box-shadow:0 4px #794b1c}
+@media(max-width:850px){#app .chest-machine{margin:0 65px;padding:12px 14px}#app .chest-slot-mascot{width:88px}#app .chest-slot-mascot-left{left:-68px}#app .chest-slot-mascot-right{right:-63px}#app .dialog.chest-slots button.chest-slot-lever{width:65px}#app .chest-slot-reels{--cell-height:95px}#app .chest-slot-dispenser{height:77px}}
+@media(prefers-reduced-motion:reduce){#app .gacha-light{animation:none!important}}
+/* Explicit parent height prevents percent-height modal collapse when the stage is empty. */
+html:has(>body.fixed-game){width:100%;height:100%;overflow:hidden}
+#app .rule-notebook .rules-banner h2{-webkit-text-fill-color:#fff0a4;background:none;background-clip:border-box;-webkit-background-clip:border-box;text-shadow:0 3px #173c78,0 5px #18385d}
+#app .chest-slot-actions kbd,#app .chest-slots-button kbd{color:#fff;background:#203b56;border-color:#d4eaff}
+
+
+
+/* V21.63: compact integrated battle status bar and golden capsule cabinet */
+#app .player-hud{--hud-accent:#84ddfa;box-sizing:border-box;display:grid;grid-template-columns:78px minmax(0,1fr) 185px;align-items:center;gap:11px;width:min(66%,740px);max-width:740px;bottom:1.9%;padding:8px 18px 8px 9px;border:3px solid #bcecff;border-radius:42px 28px 28px 42px;background:linear-gradient(160deg,#3d6c8e 0%,#132f50 34%,#101d38 65%,#20617f);box-shadow:0 0 0 2px #142741,0 0 13px #42bcf1a0,inset 0 2px 1px #a4eaff,0 5px 12px #0008;color:#fff}
+#app .hud-portrait{width:78px;height:78px;object-fit:cover;object-position:center;border-radius:50%;border:3px solid #f2fbff;background:radial-gradient(circle,#86e5f9,#285e93);box-shadow:0 0 0 3px #193957,0 0 0 5px #79c5ec;box-sizing:border-box;image-rendering:auto}
+#app .hud-vitals{min-width:0;display:grid;gap:7px;align-content:center}
+#app .hud-stage-name{font-size:17px;font-weight:900;letter-spacing:.05em;text-shadow:0 2px #0b2339;line-height:1.1;color:#e6f8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .player-hud .hp-meter{height:25px;border:2px solid #89c7ea;border-radius:15px;box-shadow:0 0 0 3px #101b2b,inset 0 2px 5px #0009;background:#431d30;position:relative;overflow:hidden}
+#app .player-hud .hp-meter i{background:linear-gradient(#ffb2a8 0%,#ff474b 27%,#d51430 62%,#96152c 100%);border-radius:12px;box-shadow:inset 0 2px #ffefdc}
+#app .player-hud .hp-meter span{font-size:15px;font-weight:900;line-height:1.2;text-shadow:0 1px 2px #240915}
+#app .player-hud .weapon-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-self:stretch;align-items:center}
+#app .player-hud .weapon-btn{position:relative;display:grid;grid-template-rows:39px auto;justify-items:center;align-content:center;min-width:0;width:100%;height:69px;padding:4px 2px;border:2px solid #91efaf;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#82ed7b,#267747 65%,#133f36);color:#fff;box-shadow:inset 0 0 0 2px #244e42,0 3px #0b1e2f;text-shadow:0 2px #183324;gap:0}
+#app .player-hud .weapon-btn[data-w="1"]{border-color:#99dfff;background:radial-gradient(ellipse at 50% 25%,#64d7ff,#2a66b0 65%,#1e315e);box-shadow:inset 0 0 0 2px #24446c,0 3px #0b1e2f}
+#app .player-hud .weapon-btn img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 2px #071e33)}
+#app .player-hud .weapon-btn b{font-size:13px;line-height:1.1;white-space:nowrap;overflow-wrap:normal;display:block}
+#app .player-hud .hud-key{position:absolute;left:-5px;top:-7px;padding:1px 7px;border:2px solid #1b3554;border-radius:6px;background:linear-gradient(#fff,#cfe8fb);color:#14334e;font-size:13px;font-weight:900;text-shadow:none;box-shadow:0 2px #0e2941;z-index:2}
+#app .player-hud .weapon-btn.active{outline:2px solid #ffe09a;filter:brightness(1.10)}
+#app .player-hud .weapon-btn.recommended{border-color:#fff0a8;box-shadow:0 0 12px #ffd361}
+#app .player-hud .recommend-tag{top:-9px;right:0}
+#app .player-hud .chest-effect{position:absolute;bottom:100%;right:2%;margin-bottom:5px}
+#app .dialog.chest-slots{isolation:isolate;padding-top:20px}
+#app .dialog.chest-slots::before{content:"";position:absolute;z-index:-1;inset:-22px -10px -10px;border-radius:40px;background:radial-gradient(ellipse at 50% 54%,#e6a8ff88,transparent 56%),repeating-conic-gradient(from 15deg at 50% 58%,#ae8bff26 0deg 12deg,transparent 12deg 28deg),radial-gradient(ellipse,#3c347cdd,#100e32f2 72%,#100e3200);pointer-events:none}
+#app .chest-machine{border-radius:54px 54px 30px 30px;background:linear-gradient(125deg,#fffce0 0%,#ffdb52 12%,#b66a12 23%,#fff2a4 35%,#ec9e22 56%,#ffda57 76%,#9e5413 100%);box-shadow:0 0 0 3px #fff3a6,0 8px 0 #8f4e14,0 12px 0 #29263a,0 16px 25px #160c31b0,inset 0 0 0 4px #fff2a1,0 0 36px #d2a6ff77}
+#app .chest-slots-mark{border-color:#986523;box-shadow:0 0 0 4px #ffdb78,0 0 0 7px #44324a,0 0 18px #ffe9a9}
+#app .chest-slot-reels{border-radius:19px;background:linear-gradient(#160f20,#42364a);box-shadow:0 0 0 3px #f7cd72,0 5px 7px #39234180}
+#app .chest-slot-reel{background:linear-gradient(#a9a2b0 0%,#fffaf1 22%,#fff 51%,#fff4e0 76%,#b7a39b 100%);border-radius:9px}
+#app .chest-slot-dispenser{border-color:#b67b25;background:linear-gradient(#110e20,#23213c 60%,#8d684a);box-shadow:0 0 0 2px #fff2bd,inset 0 9px 10px #0009,0 3px #b27120}
+#app .gacha-light{background:linear-gradient(#d8ffff,#55dbff 38%,#2189b0);box-shadow:0 2px #754a26,0 0 9px #79eeff8c}
+#app .chest-slot-mascot{filter:drop-shadow(0 4px 2px #160e3d) drop-shadow(0 0 5px #d6c3ff)}
+#app .chest-slots[data-state="done"] .chest-slot-capsule{filter:drop-shadow(0 0 8px #f9d2ff) drop-shadow(0 0 15px #ffd44c)}
+@container app (max-width:800px){#app .player-hud{grid-template-columns:48px minmax(0,1fr) 132px;width:70%;gap:6px;padding:5px 9px 5px 5px}#app .hud-portrait{width:48px;height:48px}#app .hud-stage-name{font-size:12px}#app .player-hud .hp-meter{height:19px}#app .player-hud .hp-meter span{font-size:11px}#app .player-hud .weapon-btn{height:49px;grid-template-rows:25px auto}#app .player-hud .weapon-btn img{width:24px;height:24px}#app .player-hud .weapon-btn b{font-size:10px}#app .player-hud .hud-key{font-size:10px;padding:0 4px}}
+@container app (max-width:490px){#app .player-hud{width:94%;grid-template-columns:35px minmax(0,1fr) 114px;gap:5px}#app .hud-portrait{width:35px;height:35px}#app .hud-stage-name{font-size:10px}#app .player-hud .weapon-dock{gap:5px}}
+@media(pointer:coarse) and (orientation:landscape){#app .player-hud{width:51%;grid-template-columns:52px minmax(0,1fr) 145px;padding:5px 9px;gap:7px}#app .hud-portrait{width:52px;height:52px}#app .player-hud .weapon-btn{height:55px;grid-template-rows:28px auto}#app .player-hud .weapon-btn img{width:27px;height:27px}#app .player-hud .weapon-btn b{font-size:11px}}
+
+
+/* V21.64: coffee-brown / bronze HUD trim; keep HP red and skill interiors distinct. */
+#app .player-hud{--hud-accent:#e9b57e;border-color:#aa7952;background:linear-gradient(155deg,#886143 0%,#51301f 33%,#2a1c18 70%,#67412c);box-shadow:0 0 0 2px #392319,0 0 0 4px #d7ab78,inset 0 2px 1px #f7d6ac,0 5px 13px #1b100eae}
+#app .hud-portrait{border-color:#e8bd8c;background:radial-gradient(circle,#e3bc8d,#795039);box-shadow:0 0 0 3px #482d20,0 0 0 5px #a9784f}
+#app .hud-stage-name{color:#fff1d9;text-shadow:0 2px #392319}
+#app .player-hud .hp-meter{border-color:#d3a26c;box-shadow:0 0 0 3px #392318,inset 0 2px 5px #0009}
+#app .player-hud .weapon-btn,#app .player-hud .weapon-btn[data-w="1"]{border-color:#c18c5d;box-shadow:inset 0 0 0 2px #62412a,0 3px #3b241a;text-shadow:0 2px #281b18}
+#app .player-hud .hud-key{border-color:#70452d;background:linear-gradient(#fff1d6,#d7ad80);color:#482a1a;box-shadow:0 2px #3b241a}
+#app .player-hud .weapon-btn.active{outline-color:#f4d3a2}
+#app .player-hud .weapon-btn.recommended{border-color:#ffe0a2;box-shadow:0 0 10px #f6b55f,inset 0 0 0 2px #74502f}

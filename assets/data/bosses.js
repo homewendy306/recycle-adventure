@@ -1,7 +1,7 @@
 export const BOSSES = {
   "boss01": {
     "name": "廢紙巨人",
-    "hp": 220,
+    "hp": 500,
     "damage": 20,
     "phases": [
       "newspaper",
@@ -10,7 +10,7 @@ export const BOSSES = {
   },
   "boss02": {
     "name": "寶特瓶巨獸",
-    "hp": 260,
+    "hp": 500,
     "damage": 22,
     "phases": [
       "bottle",
@@ -18,12 +18,12 @@ export const BOSSES = {
     ]
   },
   "boss03": {
-    "name": "鋁罐機甲",
-    "hp": 300,
+    "name": "泳池垃圾合體王",
+    "hp": 500,
     "damage": 24,
     "phases": [
       "can",
-      "bottle"
+      "mirror"
     ]
   },
   "boss04": {

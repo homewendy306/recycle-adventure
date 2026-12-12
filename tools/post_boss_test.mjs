@@ -24,7 +24,7 @@ async function play(dir){
   let callbacks,level,timer=0;
   const makeNode=tag=>({
     tag,dataset:{},textContent:'',hidden:/\shidden(?:\s|>)/.test(tag),disabled:/\sdisabled(?:\s|>)/.test(tag),
-    classList:{add(){},remove(){},toggle(){}},isConnected:true,style:{},setAttribute(){},focus(){},addEventListener(){},
+    classList:{add(){},remove(){},toggle(){}},isConnected:true,remove(){this.isConnected=false},style:{},setAttribute(){},focus(){},addEventListener(){},
     click(){assert(!this.disabled&&this.onclick,'button must be enabled and bound');this.onclick({currentTarget:this})},
     querySelector(){return null}
   });
@@ -128,6 +128,7 @@ async function play(dir){
   click('powerBack');assert(get('start'));
   click('powersHome');click('powerStages');assert(get('stage2'));
   click('stage2');bossWin(2,false);
+  click('resultPowers');assert(get('finalEntry').disabled);click('powerStages');click('stage3');bossWin(3,false);
   click('resultPowers');assert.match(screen.innerHTML,/class="adventure-page finale"/);shot('ending');
   if(dir===project)assert.match(screen.innerHTML,/<\/header>\s*<div class="fusion-visual">[\s\S]*power-final\.png[\s\S]*<footer class="adventure-actions">[\s\S]*id="finalCollection"/);
   click('finalHome');assert(get('start'));
@@ -148,4 +149,4 @@ if(process.argv[2]){
     assert.equal(normalize(actual[label]),normalize(baseline[label]),label);
   }
 }
-console.log('PASS: both Boss wins, sort by key/click/drag, results, retry, stage selection, collection, ending, records and sound');
+console.log('PASS: three Boss wins, sort by key/click/drag, results, retry, stage selection, collection, ending, records and sound');

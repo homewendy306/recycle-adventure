@@ -3,7 +3,7 @@ import {CONFIG} from '../config.js';
 
 export function hit(target, weaponId, skill = false, options = {}) {
   const weapon = WEAPONS[weaponId];
-  const correct = GARBAGE[weapon.garbageId].category === GARBAGE[target.garbageId].category;
+  const correct = (weapon.battleCategory??GARBAGE[weapon.garbageId].category) === GARBAGE[target.garbageId].category;
   const categoryMultiplier = correct ? CONFIG.correctMultiplier : CONFIG.wrongMultiplier;
   const skillMultiplier = skill ? weapon.skillMultiplier : 1;
   const damage = Math.max(1, Math.round(

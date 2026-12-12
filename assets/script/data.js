@@ -7,4 +7,5 @@ export { QUESTIONS } from "../data/questions.js";
 export { ITEMS } from "../data/items.js";
 import l1 from "../levels/level01.js";
 import l2 from "../levels/level02.js";
-export const LEVELS = [l1,l2];
+import l3 from "../levels/level03.js";
+export const LEVELS = [l1,l2,l3];

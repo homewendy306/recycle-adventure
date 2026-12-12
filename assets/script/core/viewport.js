@@ -34,7 +34,7 @@ if(typeof document!=='undefined'){
     const updateBackdrop=()=>{
       const defeat=screen?.firstElementChild;
       const stage=defeat?.classList.contains('defeat-view')?defeat.dataset.stage:'';
-      const active=stage==='1'||stage==='2';
+      const active=['1','2','3'].includes(stage);
       // Do not composite a transparent iframe: hide it and show a real, opaque host view.
       if(active){
         if(defeatHost.hidden || defeatHost.dataset.stage!==stage){
@@ -62,7 +62,7 @@ if(typeof document!=='undefined'){
       gameDocument?.documentElement?.classList.toggle('native-post-scene',native);
       if(mode && !native){
         document.documentElement.dataset.hostedScene=mode;
-        document.documentElement.dataset.hostedPower=screen.firstElementChild.dataset.power==='plastic'?'plastic':'paper';
+        document.documentElement.dataset.hostedPower=screen.firstElementChild.dataset.power||'paper';
       }else{
         delete document.documentElement.dataset.hostedScene;
         delete document.documentElement.dataset.hostedPower;

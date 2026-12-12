@@ -8,7 +8,7 @@ export const CAMPUS_LOCATIONS=[
   {name:'活動中心',x:1830,y:507},
   {name:'崇德樓',x:516,y:692},
   {name:'進思樓',x:1074,y:804},
-  {name:'游泳池',x:297,y:904},
+  {id:3,name:'游泳池',x:297,y:904},
   {id:1,name:'中正堂',x:546,y:932}
 ];
 

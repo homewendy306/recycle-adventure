@@ -94,3 +94,7 @@ html:has(#screen > :is(.sorting-stage,.result-full,.power-room,.finale)) {backgr
  #screen .power-room .power-progress {height:6px}
 }
 html:has(#screen > :is(.sorting-stage,.result-full,.power-room,.finale)),html:has(#screen > :is(.sorting-stage,.result-full,.power-room,.finale)) body.fixed-game {width:100%;height:100dvh;min-height:0;margin:0;overflow:hidden}
+
+#screen > .result-full[data-power="metal"] {background-image:url("../img/ui/crystal-stage-metal.svg")}
+#screen .power-room .power-grid {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+@media(orientation:portrait){#screen .power-room .power-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}}

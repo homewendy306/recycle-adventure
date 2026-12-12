@@ -1,4 +1,8 @@
 export const GARBAGE = {
+  lamp:{name:"廢日光燈管",category:"lighting",icon:"💡",description:"廢照明光源須完整包裝、單獨交付回收；不可打破。遊戲寶劍是虛構技能。",image:"assets/img/garbage/lamp.svg"},
+  mirror:{name:"廢鏡子",category:"general",icon:"🪞",description:"鏡子非玻璃容器；依地方規定清運，破裂時妥善包裹並標示。",image:"assets/img/garbage/mirror.svg"},
+  teaFoil:{name:"鋁箔茶葉袋",category:"general",icon:"🍵",description:"內層鋁箔複合材質茶葉袋不屬金屬容器回收。",image:"assets/img/garbage/teaFoil.svg"},
+  plasticFilm:{name:"用過的塑膠封膜",category:"general",icon:"🗑️",description:"本題指用過的飲料杯口封膜，須去除並依一般垃圾規定處理。",image:"assets/img/garbage/plasticFilm.svg"},
   receipt:{name:"統一發票（感熱紙）",category:"general",icon:"🧾",description:"本遊戲將感熱紙發票歸入一般垃圾；其他紙質發票依當地規定分類。",image:"assets/img/garbage/receipt.svg"},
   "newspaper": {
     "name": "報紙",

@@ -1,4 +1,8 @@
 export const QUESTIONS = [
+  {id:'q_mirror',category:'general',question:'廢鏡子可以直接混入玻璃瓶罐回收嗎？',options:['可以','不可以，依地方清運規定妥善包裝','丟進廚餘','丟進金屬桶'],answer:1,explanation:'鏡子不是玻璃容器，破裂時需包裹並標示。'},
+  {id:'q_teaFoil',category:'general',question:'內層鋁箔複合材質的茶葉袋如何分類？',options:['金屬容器','紙類','一般垃圾','廚餘'],answer:2,explanation:'鋁箔複合包裝袋不可當成金屬容器回收。'},
+  {id:'q_plasticFilm',category:'general',question:'喝完飲料後取下的杯口塑膠封膜如何處理？',options:['一般垃圾','金屬容器','紙類','廚餘'],answer:0,explanation:'用過的杯口封膜需先去除，依一般垃圾規定處理。'},
+  {id:'q_lamp',category:'lighting',question:'現實中的廢日光燈管應怎麼處理？',options:['打碎再丟棄','丟進一般垃圾桶','完整包裝並單獨交付回收','丟入金屬容器桶'],answer:2,explanation:'廢照明光源應妥善包裝、單獨回收；遊戲中的燈管寶劍是虛構技能。'},
   {id:"q_bottle_clean",category:"plastic",question:"資源回收寶特瓶前，應先做什麼？",options:["留下飲料","倒空內容物，必要時清潔","混入廚餘","丟進紙類桶"],answer:1,explanation:"資源回收前先倒空內容物，必要時清潔。"},
   {
     "id": "q_newspaper",

@@ -1,6 +1,6 @@
-import {playerContact,projectileTouches,meleeTouches,updateRoamer,advanceBoomerang,boomerangTouches,thrustTouches,thrustGrip} from '../core/skillPhysics.js';
+import {playerContact,projectileTouches,meleeTouches,updateRoamer,advanceBoomerang,boomerangTouches,thrustTouches,thrustGrip,lampPose} from '../core/skillPhysics.js';
 import {drawThrown,drawSwing,drawBoomerang,drawThrust} from '../core/skillArt.js';
-import {drawStage02Monster} from '../core/stage02MonsterSprite.js';
+import {drawStage02Monster,drawStage03Monster} from '../core/stage02MonsterSprite.js';
 import {isDashInvincible,applyPlayerDamage} from '../core/playerDamage.js';
 import {createDashEffects,clearDashEffects,updateDashEffects,drawDashEffects} from '../core/dashEffects.js';
 import {resetJump,updateJump,afterLanding,applyJumpCut} from '../core/playerJump.js';
@@ -32,27 +32,55 @@ const monsterImages=new Map();
 function img(src){if(!monsterImages.has(src)){const i=new Image();i.src=src;monsterImages.set(src,i)}return monsterImages.get(src)}
 function getMonsterImage(type){return img(monsterSources[type]||new URL(`../../img/monsters/${type}.png`,import.meta.url).href)}
 
+function randomizeMonsters(level,map){
+  const list=level.monsters.map(monster=>({...monster}));
+  const ordered=list.map((monster,index)=>({monster,index})).sort((a,b)=>a.monster.x-b.monster.x);
+  const minGap=Math.max(95,(level.monsterDefaults?.spacing??84)-10);
+  const margin=34;
+  let lastByPlatform=new Map();
+  for(const entry of ordered){
+    const m=entry.monster;
+    const key=m.platform ?? -1;
+    let minX,maxX;
+    if(key>=0&&map.platforms[key]){
+      const platform=map.platforms[key];
+      minX=platform.x+margin;
+      maxX=platform.x+platform.width-margin;
+    }else{
+      minX=130;
+      maxX=(map.width??4200)-130;
+    }
+    const span=Math.max(0,Math.min(170,Math.floor((maxX-minX)/5)));
+    let candidate=m.x+(Math.random()*2-1)*span;
+    candidate=Math.max(minX,Math.min(maxX,candidate));
+    const prev=lastByPlatform.get(key);
+    if(prev!==undefined&&candidate-prev<minGap) candidate=Math.min(maxX,prev+minGap+Math.random()*30);
+    lastByPlatform.set(key,candidate);
+    m.x=Math.round(candidate);
+  }
+  return list;
+}
 
 export function battle(level,callbacks){
-  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><span class="chest-effect" id="chestEffect" hidden></span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
+  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><span class="chest-effect" id="chestEffect" hidden></span><img class="hud-portrait" src="assets/img/ui/hud-hero-${level.id===3?3:1}.png" alt=""><div class="hud-vitals"><span class="hud-stage-name">${level.name}</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
   bindTouchControls(screen);
   setMusic('battle');
   clearInput();
   const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
   const bg=new Image();bg.src=level.map.panorama||level.background;const bossBg=new Image();bossBg.src=level.bossBackground||level.background;
   let map=structuredClone(level.map);
-  let p={x:90,y:map.groundY,vy:0,vx:0,grounded:true,coyote:0,jumpBuffer:0,dashTime:0,dashCooldown:0,attackAnim:0,hurtAnim:0,crouch:false,animTime:0,extraJump:false,jumpStarted:false,hp:C.maxHP,dir:1,inv:0,chestAttackTime:0,chestShieldTime:0};
+  let p={stageId:level.id,x:90,y:map.groundY,vy:0,vx:0,grounded:true,coyote:0,jumpBuffer:0,dashTime:0,dashCooldown:0,attackAnim:0,hurtAnim:0,crouch:false,animTime:0,extraJump:false,jumpStarted:false,hp:C.maxHP,dir:1,inv:0,chestAttackTime:0,chestShieldTime:0};
   const dashVisual=createDashEffects();resetJump(p);
   const jumpReady=document.getElementById('jumpReady');
   let score=0,wi=0,cool=0,phase='small',paused=false,raf=0,last=0,cam=0,fx=[],used=new Set(),stopped=false;
-  let enemies=level.monsters.map((m,i)=>({...M[m.type],...level.monsterDefaults,...m,x:m.x,y:m.platform<0?map.groundY:map.platforms[m.platform].y,home:m.x,platform:m.platform,maxHP:m.hp??level.monsterDefaults?.hp??M[m.type].hp,seed:i,cd:0}));
+  let enemies=randomizeMonsters(level,map).map((m,i)=>({...M[m.type],...level.monsterDefaults,...m,x:m.x,y:m.platform<0?map.groundY:map.platforms[m.platform].y,home:m.x,platform:m.platform,maxHP:m.hp??level.monsterDefaults?.hp??M[m.type].hp,seed:i,cd:0}));
   let heals=(level.heals??[]).map(a=>({...a,y:map.groundY})),chests=level.chests.map(a=>({...a,y:map.groundY}));
   let boss=null,worldTime=0,pending=null,stepSound=0,victoryDelay=0,modalKeyCleanup=()=>{};
   const weaponsEl=document.getElementById('weapons');
   const chestEffect=document.getElementById('chestEffect');
   const slotSymbols=[...new Set(level.monsters.map(monster=>monster.type))].map(id=>({
     id,name:G[M[id].garbageId].name,
-    src:level.id===2?new URL(`../../img/monsters/stage02-${id}.png`,import.meta.url).href:getMonsterImage(id).src
+    src:level.id===2||level.id===3?new URL(`../../img/monsters/stage0${level.id}-${id}.png`,import.meta.url).href:getMonsterImage(id).src
   }));
   function pauseForDialog(open){if(paused)return;paused=true;clearInput();open(()=>{paused=false;clearInput()})}
   setChrome({onHome:callbacks.exit,onRecord:()=>pauseForDialog(callbacks.records),onSound:()=>pauseForDialog(showAudioSettings),onPause:pause,pauseEnabled:true});
@@ -68,7 +96,7 @@ export function battle(level,callbacks){
     if(boss){
       document.getElementById('bossName').textContent=boss.name;
       const weak=document.getElementById('bossWeak');
-      const recommended=level.weapons.map((id,i)=>({id,i})).filter(({id})=>G[W[id].garbageId].category===cat);
+      const recommended=level.weapons.map((id,i)=>({id,i})).filter(({id})=>(W[id].battleCategory??G[W[id].garbageId].category)===cat);
       const chosen=recommended.find(({i})=>i===wi)||recommended[0];
       const rec=recommended.map(({i})=>`${i===0?'A 資源回收':'S 一般垃圾'}`).join(' / ');
       document.getElementById('bossCategory').textContent=`當前：${CAT[cat].name}`;
@@ -80,7 +108,7 @@ export function battle(level,callbacks){
       document.getElementById('bossStatus').textContent=boss.hp/boss.maxHP<=(boss.ultimateThreshold??.2)?'危險 · 殘血階段':'';
       document.getElementById('bossHP').textContent=`${boss.hp} / ${boss.maxHP}`;document.getElementById('bossFill').style.width=(boss.hp/boss.maxHP*100)+'%';
     }
-    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'A':'S'} · ${i===0?'資源回收':'一般垃圾'}</b><small>${w.attackType==='boomerang'?'迴旋鏢':w.attackType==='thrust'?w.name:w.attackType==='projectile'?'遠攻':'近戰'}</small></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
+    weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=w.battleCategory??G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><kbd class="hud-key">${i===0?'A':'S'}</kbd><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'資源回收':'一般垃圾'}</b></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
     weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{attack(+b.dataset.w);b.blur?.()});
   }
   hud();
@@ -136,7 +164,7 @@ export function battle(level,callbacks){
     phase='boss';setMusic('boss');
     const spec=typeof level.boss==='string'?{type:level.boss}:level.boss;
     const d={...C.bossDefaults,...B[spec.type],...spec};
-    map={width:1280,groundY:570,platforms:[]};
+    map={width:1280,groundY:570,platforms:[],theme:level.map.theme};
     p.x=100;p.y=570;p.vy=0;p.vx=0;p.grounded=true;p.dropPlatform=null;p.landingPose=0;resetJump(p);clearDashEffects(dashVisual);p.dashTime=0;jumpReady.hidden=true;p.inv=1;
     cam=0;pending=null;fx=[];p.attackAnim=0;cool=0;
     boss={...d,x:920,y:570,maxHP:d.hp,garbageId:d.phases[0],dir:-1,cd:1.25,activeAttack:null,nextRegular:'normal',ultimateUsed:false,hurtTime:0};
@@ -147,7 +175,7 @@ export function battle(level,callbacks){
     wi=index;const id=level.weapons[wi],w=W[id];hud();
     const ranged=['projectile','boomerang'].includes(w.attackType),duration=ranged?.6:w.attackType==='thrust'?.48:.42;
     cool=Math.max(duration,w.cooldown/1000);p.attackAnim=duration;p.attackKind=ranged?'skill':'attack';p.attackDir=p.dir;p.anim=p.attackKind;p.animTime=0;
-    sfx(ranged?'skill':'attack');pending={id,w,skill:false,dir:p.dir,delay:ranged?.23:w.attackType==='thrust'?.10:.15,phase};
+    sfx(ranged?'skill':'attack');if(id==='lamp'){p.lampLunge=0;const pose=lampPose(p,p.dir,0,duration);fx.push({kind:'physicalMelee',id,skill:false,dir:p.dir,phase,...pose,range:w.range,duration,ttl:duration,elapsed:0,hitSet:new Set()});pending=null;}else pending={id,w,skill:false,dir:p.dir,delay:ranged?.23:w.attackType==='thrust'?.10:.15,phase};
   }
   function releaseAttack(a){
     const {id,w,skill,dir}=a,ranged=w.attackType==='projectile';
@@ -158,7 +186,7 @@ export function battle(level,callbacks){
   }
   function resolveHit(f){
     const t=f.target;if(!t||t.hp<=0||phase!==f.phase)return;
-    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:true,attackMultiplier:p.chestAttackTime>0?CHEST_ATTACK_MULTIPLIER:1});if(phase==='boss')boss.hurtTime=.24;else if(level.id===2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
+    const before=t.hp,r=hit(t,f.id,f.skill,{allowWrongKill:true,attackMultiplier:p.chestAttackTime>0?CHEST_ATTACK_MULTIPLIER:1});if(phase==='boss')boss.hurtTime=.24;else if(level.id>=2)t.hurtTime=.24;sfx(r.correct?'hit':'wrong');
     fx.push(impactEffect(t.x,t.y-(phase==='boss'?86:42),f.skill,r.correct));
     fx.push(damageNumber(t.x,t.y-(phase==='boss'?220:112),before-t.hp,r.correct));
     if(t.hp===0){sfx('defeat');score+=phase==='small'?C.score.monster:C.score.boss;hud();if(phase==='boss'){victoryDelay=.85;resetJump(p);p.dashTime=0;clearDashEffects(dashVisual);jumpReady.hidden=true;boss.activeAttack=null;pending=null;clearInput();return}}else if(phase==='boss'){const index=Math.min(boss.phases.length-1,Math.floor((1-boss.hp/boss.maxHP)*boss.phases.length));const next=boss.phases[index];if(next!==boss.garbageId){boss.previousForm=boss.garbageId;boss.garbageId=next;boss.transformTime=.85;boss.activeAttack=null;boss.cd=1.0;sfx('bossWarn')}hud()}
@@ -170,7 +198,7 @@ export function battle(level,callbacks){
     jumpReady.hidden=!(protectedNow||boost);
     jumpReady.setAttribute('data-invincible',String(protectedNow));
     if(jumpReady.hidden)return;
-    const label=p.extraJump?(p.jumpStarted?'再按 空白鍵 / ↑：二段跳':'二段跳就緒'):'二段跳已使用';
+    const label=p.extraJump?(p.jumpStarted?'再按 ↑：二段跳':'二段跳就緒'):'二段跳已使用';
     const value=protectedNow?'衝刺無敵'+(boost?' · '+label:''):`${label} · ${p.dashBoost.toFixed(1)}s`;
     if(jumpReady.textContent!==value)jumpReady.textContent=value;
     jumpReady.setAttribute('data-used',String(!p.extraJump));
@@ -204,8 +232,9 @@ export function battle(level,callbacks){
     updateJump(p,map,dt,{jumpPressed:consumeJumpPress(),downHeld,dashPressed:pressed.has('ShiftLeft')||pressed.has('ShiftRight')},C,sfx);
     const target=dir*(p.crouch?C.crouchSpeed:C.speed),rate=dir?(p.grounded?C.acceleration:C.airAcceleration):C.deceleration;
     p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);if(p.dashTime>0)p.vx=p.dir*C.dash;p.x=clamp(p.x+p.vx*dt,20,map.width-20);
+    const lampMotion=fx.find(f=>f.kind==='physicalMelee'&&f.id==='lamp');if(lampMotion&&p.grounded&&p.dashTime<=0){const q=Math.min(1,(lampMotion.elapsed+dt)/lampMotion.duration),advance=36*Math.max(0,Math.min(1,(q-.20)/.38));p.x=clamp(p.x+lampMotion.dir*Math.max(0,advance-(p.lampLunge||0)),20,map.width-20);p.lampLunge=advance;}
     const wasGrounded=p.grounded,old=p.y;
-    applyJumpCut(p,keys.has('Space')||keys.has('ArrowUp'),C);
+    applyJumpCut(p,keys.has('ArrowUp'),C);
     const fallSpeed=Math.min(C.fallMax,p.vy+C.gravity*dt);
     p.vy=fallSpeed;p.y+=p.vy*dt;p.grounded=false;
     land(p,old,map);
@@ -256,8 +285,8 @@ export function battle(level,callbacks){
           if(target){resolveHit({...f,target});if(stopped)return;}else if(f.travel<f.range&&f.ttl>0)fx.push(f);
         }else{
           // The strike follows the hero's hand; each touched enemy is damaged once.
-          if(f.kind==='thrust'){const grip=thrustGrip(p,f.dir,f.elapsed,f.duration);f.x=grip.x;f.y=grip.y;f.lunge=grip.lunge;}else{f.x=p.x+f.dir*17;f.y=p.y-(p.crouch?27:47);}
-          for(const target of candidates)if(!f.hitSet.has(target)&&(f.kind==='thrust'?thrustTouches(f,target,phase==='boss'):meleeTouches(f,target,phase==='boss'))){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
+          if(f.kind==='thrust'){const grip=thrustGrip(p,f.dir,f.elapsed,f.duration);f.x=grip.x;f.y=grip.y;f.lunge=grip.lunge;}else if(f.id==='lamp'){f.prevAngle=f.angle;Object.assign(f,lampPose(p,f.dir,f.elapsed,f.duration));}else{f.x=p.x+f.dir*17;f.y=p.y-(p.crouch?27:47);}
+          for(const target of candidates)if((f.id!=='lamp'||(f.elapsed/f.duration>=.26&&f.elapsed/f.duration<=.92))&&!f.hitSet.has(target)&&(f.kind==='thrust'?thrustTouches(f,target,phase==='boss'):meleeTouches(f,target,phase==='boss'))){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
           if(f.ttl>0)fx.push(f);
         }
       }else if(f.kind==='pendingHit'){if(f.ttl<=0)resolveHit(f);else fx.push(f);if(stopped)return}
@@ -309,17 +338,17 @@ export function battle(level,callbacks){
   function draw(){
     paintBackground(ctx,phase==='boss'?bossBg:bg,map,cam,worldTime,phase==='boss');
     ctx.save();ctx.translate(-cam,0);
-    paintFloor(ctx,map,cam,phase==='boss');map.platforms.forEach((s,i)=>paintPlatform(ctx,s,i));
+    paintFloor(ctx,map,cam,phase==='boss');map.platforms.forEach((s,i)=>paintPlatform(ctx,s,i,map.theme));
     for(const f of fx)if(f.kind==='groundMotion')drawGroundMotion(ctx,f);
     for(const h of heals)if(!h.used)paintHeal(ctx,h.x,h.y,worldTime);
     for(const ch of chests)if(!ch.used)paintChest(ctx,ch.x,ch.y,worldTime);
     if(phase==='small'){
-      paintPortal(ctx,map.width-55,map.groundY,enemies.every(e=>e.hp<=0),worldTime);
+      paintPortal(ctx,map.width-72,map.groundY,enemies.every(e=>e.hp<=0),worldTime,level.id);
       for(const e of enemies){
         if(e.hp<=0)continue;
         const bob=Math.abs(e.visualSpeed||0)>3?Math.abs(Math.sin(worldTime*8+e.seed))*5:Math.sin(worldTime*3+e.seed)*1.5;
         shadow(ctx,e.x,e.y,53);
-        if(level.id!==2||!drawStage02Monster(ctx,e,worldTime,bob)){
+        if(!(level.id===2?drawStage02Monster(ctx,e,worldTime,bob):level.id===3?drawStage03Monster(ctx,e,worldTime,bob):false)){
           ctx.save();
           ctx.translate(e.x,e.y-bob);
           ctx.scale(e.visualDir===1?-1:1,1);
@@ -334,7 +363,7 @@ export function battle(level,callbacks){
       const a=boss.activeAttack;if(a?.stage==='windup'){const center=a.type==='ultimate'?boss.x:boss.x+a.dir*(a.range-22)/2;const radius=a.type==='ultimate'?a.range:(a.range+22)/2;paintDanger(ctx,center,boss.y,radius,worldTime);text('！'+a.name,boss.x,boss.y-270,22,'#fff1bd')}
       drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 資源回收'),boss.x,boss.y-268,25,'#ffe18d');
     }
-    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust');if(thrust)drawThrust(ctx,thrust);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust});ctx.restore();
+    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust'),lamp=fx.find(f=>f.kind==='physicalMelee'&&f.id==='lamp');if(thrust)drawThrust(ctx,thrust);if(lamp)drawSwing(ctx,lamp);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust,lamp});ctx.restore();
     if(p.chestShieldTime>0){
       ctx.save();
       ctx.beginPath();
@@ -353,7 +382,7 @@ export function battle(level,callbacks){
       if(f.kind==='boomerang'){drawBoomerang(ctx,f);continue;}
       if(f.kind==='thrust')continue;
       if(f.kind==='physicalProjectile'){drawThrown(ctx,f);continue;}
-      if(f.kind==='physicalMelee'){drawSwing(ctx,f);continue;}
+      if(f.kind==='physicalMelee'){if(f.id!=='lamp')drawSwing(ctx,f);continue;}
       if(f.kind==='bossAttackSprite'){drawBossEffect(ctx,f);continue;}
       if(f.kind==='attackSprite'||f.kind==='impactSprite'||f.kind==='bossPaperWave')drawEffect(ctx,f);
       else if(!f.kind)text(f.text,f.x,f.y-(1-f.ttl)*12,18,f.color);

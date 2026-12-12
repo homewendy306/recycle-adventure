@@ -15,7 +15,7 @@ function segmentBox(x,y,dx,dy,b){
 }
 export function meleeTouches(f,e,boss=false){
  const b=bodyBox(e,boss),pad=15,expanded={l:b.l-pad,r:b.r+pad,t:b.t-pad,b:b.b+pad};
- const a0=-1.25+2.4*clamp((f.prevElapsed??f.elapsed)/f.duration,0,1),a1=-1.25+2.4*clamp(f.elapsed/f.duration,0,1);
+ const a0=f.prevAngle??(-1.25+2.4*clamp((f.prevElapsed??f.elapsed)/f.duration,0,1)),a1=f.angle??(-1.25+2.4*clamp(f.elapsed/f.duration,0,1));
  for(let i=0;i<=3;i++){const angle=a0+(a1-a0)*i/3;if(segmentBox(f.x,f.y,f.dir*Math.cos(angle)*f.range,Math.sin(angle)*f.range,expanded))return true;}
  return false;
 }
@@ -53,3 +53,11 @@ export function thrustTouches(f,e,boss=false){const b=bodyBox(e,boss),pad=13;con
 
 // Anchor matches the dedicated 128px forward-punch sprite: fist at (115,77).
 export function thrustGrip(p,dir,elapsed,duration){const q=clamp(elapsed/duration,0,1),lunge=16*Math.sin(Math.PI*q);return {x:p.x+dir*(44+lunge),y:p.y-40,lunge};}
+
+// Whole-body sword sprite and collision use the same baked hand positions.
+const LAMP_ANCHORS=[[-2.626, -62.71, -2.1], [-3.72, -62.654, -1.9], [-2.626, -62.71, -1.65], [1.755, -62.74, -1.38], [49.519, -31.906, -1.04], [51.624, -28.374, -0.64], [53.038, -25.633, -0.22], [52.112, -27.468, 0.14], [50.603, -30.158, 0.45], [48.623, -28.026, 0.7], [47.09, -30.533, 0.87], [46.55, -31.35, 0.9]];
+export function lampPose(p,dir,elapsed,duration){
+ const q=clamp(elapsed/duration,0,1),frame=Math.min(11,Math.floor(q*12));
+ const [hx,hy,angle]=LAMP_ANCHORS[frame];
+ return {frame,angle,x:p.x+dir*hx,y:p.y+hy};
+}

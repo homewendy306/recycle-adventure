@@ -36,13 +36,10 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
     <div class="chest-machine">
       <header class="chest-slots-header">
         <span class="chest-slots-mark" role="img" aria-label="資源回收">♻︎</span>
-        <div class="chest-slots-titlebox">
-          <h2 id="chestSlotsTitle">資源回收拉霸機</h2>
-          <p class="chest-slots-subtitle">拉出補給獎勵，強化你的校園戰力！</p>
-        </div>
+        <h2 id="chestSlotsTitle" class="sr-only">資源回收拉霸機</h2><i class="gacha-bolt bolt-left" aria-hidden="true"></i><i class="gacha-bolt bolt-right" aria-hidden="true"></i>
       </header>
       <img class="chest-slot-mascot chest-slot-mascot-left" src="${symbols[0].src}" alt="" draggable="false">
-      <img class="chest-slot-mascot chest-slot-mascot-right" src="${symbols[1 % symbols.length].src}" alt="" draggable="false">
+      <img class="chest-slot-mascot chest-slot-mascot-right" src="${symbols[symbols.length - 1].src}" alt="" draggable="false">
       <div class="chest-slots-body">
         <div class="chest-slot-reels" aria-label="三個小怪轉輪">
           ${Array.from({length: 3}, (_, i) => `
@@ -50,9 +47,9 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
               <div class="chest-slot-strip">${image(symbols[i % symbols.length])}</div>
             </div>`).join('')}
         </div>
-        <div class="chest-slot-dispenser" role="img" aria-label="出貨口">
+        <div class="gacha-front"><i class="gacha-light" aria-hidden="true"></i><div class="chest-slot-dispenser" role="img" aria-label="出貨口">
           <span class="chest-slot-capsule" aria-hidden="true" hidden><span class="chest-slot-prize"></span></span>
-        </div>
+        </div><i class="gacha-light" aria-hidden="true"></i></div>
       </div>
       <button class="chest-slot-lever" type="button" aria-label="拉動拉桿" aria-keyshortcuts="Enter">
         <span class="chest-slot-arm" aria-hidden="true"></span>
@@ -92,7 +89,7 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
       if (!reduceMotion) {
         strips.forEach((strip, i) => {
           const cells = Array.from({length: 7}, () => image(pick()));
-          strip.innerHTML = cells.join('') + image(result[i], true);
+          strip.innerHTML = cells.join('') + image(result[i]);
           strip.classList.add('is-spinning');
         });
       }
@@ -101,7 +98,7 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
         reward = chestRewardFor(result.map(symbol => symbol.id));
         strips.forEach((strip, i) => {
           strip.classList.remove('is-spinning');
-          strip.innerHTML = image(result[i], true);
+          strip.innerHTML = image(result[i]);
         });
         dialog.dataset.state = 'drop';
         capsule.dataset.reward = reward;

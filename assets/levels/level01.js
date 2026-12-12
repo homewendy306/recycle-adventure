@@ -26,7 +26,7 @@ export default {
     {x:1250,questionIds:['q_newspaper','q_cardboard','q_exam','q_notebook','q_tissue','q_wrapper']},
     {x:2800,questionIds:['q_newspaper','q_cardboard','q_exam','q_notebook','q_tissue','q_wrapper']}
   ],
-  boss:{type:'boss01',hp:200,speed:45,attackInterval:1.5,
+  boss:{type:'boss01',hp:500,speed:45,attackInterval:1.5,
     phases:['newspaper','tissue'],ultimateThreshold:0.2,
     attacks:{
       normal:{damage:8,range:115,height:65,windup:0.65,recovery:0.75,effectDuration:0.45},

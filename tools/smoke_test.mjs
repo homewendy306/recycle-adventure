@@ -9,7 +9,7 @@ globalThis.document={querySelector:get,getElementById:get};globalThis.window=glo
 const {openModal,closeModal}=await import('../assets/script/scene.js');assert(get('overlay').hidden);let closed=0;openModal('test',()=>closed++);assert(!get('overlay').hidden);closeModal();assert(get('overlay').hidden&&get('overlay').inert&&closed===1);
 const css=fs.readFileSync(new URL('../assets/style/index.css',import.meta.url),'utf8');assert(css.includes('[hidden]{display:none!important}'));
 const {battle}=await import('../assets/script/scenes/battleScene.js');const {keys,pressed}=await import('../assets/script/core/input.js');const {LEVELS,WEAPONS,GARBAGE,MONSTERS,BOSSES}=await import('../assets/script/data.js');
-for(const l of LEVELS){const cats=new Set(l.weapons.map(w=>GARBAGE[WEAPONS[w].garbageId].category));for(const m of l.monsters)assert(cats.has(GARBAGE[MONSTERS[m.type].garbageId].category));for(const g of (l.boss.phases??BOSSES[l.boss.type].phases))assert(cats.has(GARBAGE[g].category));for(const f of [l.background,l.bossBackground])assert(fs.existsSync(new URL('../'+f,import.meta.url)));}
+for(const l of LEVELS){const cats=new Set(l.weapons.map(w=>WEAPONS[w].battleCategory??GARBAGE[WEAPONS[w].garbageId].category));for(const m of l.monsters)assert(cats.has(GARBAGE[MONSTERS[m.type].garbageId].category));for(const g of (l.boss.phases??BOSSES[l.boss.type].phases))assert(cats.has(GARBAGE[g].category));for(const f of [l.background,l.bossBackground])assert(fs.existsSync(new URL('../'+f,import.meta.url)));}
 const l=structuredClone(LEVELS[0]);
 const visibilityLevel={...l,map:{width:2000,groundY:570,platforms:[]},chests:[],monsters:[
   {type:'cardboard',x:200,platform:-1,hp:20,speed:0,damage:0},

@@ -1,4 +1,5 @@
 export const WEAPONS = {
+  lamp:{name:"燈管寶劍",garbageId:"lamp",battleCategory:"general",damage:30,range:90,cooldown:480,attackType:"melee",skillMultiplier:2},
   receipt:{name:"發票迴旋鏢",garbageId:"receipt",damage:22,range:105,cooldown:700,attackType:"boomerang",skillMultiplier:2},
   "newspaper": {
     "name": "報紙",
@@ -55,12 +56,12 @@ export const WEAPONS = {
     "skillMultiplier": 2
   },
   "can": {
-    "name": "空鋁罐",
+    "name": "鋁罐投擲",
     "garbageId": "can",
-    "damage": 18,
-    "range": 95,
-    "cooldown": 280,
-    "attackType": "melee",
+    "damage": 28,
+    "range": 325,
+    "cooldown": 420,
+    "attackType": "projectile",
     "skillMultiplier": 2
   },
   "tin": {

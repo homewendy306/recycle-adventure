@@ -1,4 +1,5 @@
 export const CATEGORIES = {
+  lighting:{name:"廢照明光源（單獨回收）",color:"#74cfff"},
   "paper": {
     "name": "紙類",
     "color": "#5079b8"

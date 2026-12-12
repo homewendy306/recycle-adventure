@@ -4,14 +4,14 @@ import {GARBAGE,CATEGORIES} from '../data.js';
 import {POWERS} from '../../data/powers.js';
 import {CONFIG} from '../config.js';
 
-const campusBins=new Set(['paper','plastic','general']);
+const campusBins=new Set(['paper','plastic','general','metal']);
 function binImage(category){
   return campusBins.has(category)?`assets/img/ui/bin-${category}-campus.webp`:`assets/img/ui/bin-${category}.svg`;
 }
 
 const photoSortingItems=new Set([
   'newspaper','cardboard','exam','receipt','tissue','wrapper',
-  'bottle','shampoo','detergent','plasticCup','straw'
+  'bottle','shampoo','detergent','plasticCup','straw','can','tin','foodCan','mirror','teaFoil','plasticFilm'
 ]);
 
 function sortingItemImage(id){
@@ -26,7 +26,7 @@ export function sorting(level,score,done,onComplete){
   const power=POWERS.find(p=>p.id===level.id);
 
   show(`
-  <section class="sorting-stage sorting-stage-minimal" data-power="${level.id===1?'paper':'plastic'}">
+  <section class="sorting-stage sorting-stage-minimal" data-power="${power.asset}">
     <div class="sorting-bg" style="background-image:url('${level.background}')"></div>
     <div class="sorting-overlay"></div>
 
@@ -60,11 +60,11 @@ export function sorting(level,score,done,onComplete){
       <div class="sorting-clear-burst" aria-hidden="true"></div>
       <div class="score-scroll">
         <div class="sorting-clear-card">
-          <h2 class="sorting-clear-title">第${level.id===1?'一':level.id===2?'二':level.id}關完成！</h2>
+          <h2 class="sorting-clear-title">第${['','一','二','三'][level.id]||level.id}關完成！</h2>
           <figure class="sorting-gem-feature" id="clearPower" style="--power-color:${power?.color||'#ffd77d'}">
             <div class="sorting-gem-art" aria-hidden="true">
               <span class="reward-orbit"></span>
-              <span class="power-gem"><img src="assets/img/ui/power-${level.id===1?'paper':'plastic'}.png" alt=""></span>
+              <span class="power-gem"><img src="assets/img/ui/power-${power.asset}.png" alt=""></span>
             </div>
             <figcaption>
               <strong>${power?.name||'資源回收之力'}</strong>

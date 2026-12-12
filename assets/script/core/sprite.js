@@ -2,6 +2,8 @@ export const CLIPS={idle:[0,7,8],walk:[1,12,18],jump:[2,8,16],crouch:[3,6,14],at
 const atlas=new Image();
 atlas.src=new URL('../../img/player/hero-atlas.png',import.meta.url).href;
 const thrustPose=new Image();thrustPose.src=new URL('../../img/player/hero-thrust.png',import.meta.url).href;
+const poolAtlas=new Image();poolAtlas.src=new URL('../../img/player/hero-pool-atlas.png',import.meta.url).href;
+const lampAtlas=new Image();lampAtlas.src=new URL('../../img/player/hero-lamp-swing-atlas.png',import.meta.url).href;
 const CELL=128;
 const SCALE=.95;
 export function loadWeapon(){return null}
@@ -20,7 +22,8 @@ function getRedAtlas(){
   c.drawImage(atlas,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,40,44,0.76)';c.fillRect(0,0,canvas.width,canvas.height);
   redAtlas=canvas;return redAtlas;
 }
-export function drawHero(ctx,p,{red=false,thrust=null}={}){
+export function drawHero(ctx,p,{red=false,thrust=null,lamp=null}={}){
+  if(lamp&&!red&&lampAtlas.complete&&lampAtlas.naturalWidth){ctx.save();ctx.translate(p.x,p.y);ctx.scale(lamp.dir,1);ctx.drawImage(lampAtlas,lamp.frame*400,0,400,400,-144*SCALE,-282*SCALE,400*SCALE,400*SCALE);ctx.restore();return;}
   if(thrust&&!red&&thrustPose.complete&&thrustPose.naturalWidth){ctx.save();ctx.translate(p.x+thrust.dir*((thrust.lunge||0)+10),p.y);ctx.scale(thrust.dir,1);ctx.drawImage(thrustPose,-CELL*.5*SCALE,-CELL*.92*SCALE,CELL*SCALE,CELL*SCALE);ctx.restore();return;}
 
   const state=p.anim||'idle';
@@ -36,9 +39,10 @@ export function drawHero(ctx,p,{red=false,thrust=null}={}){
   const lean=red||state!=='walk'?0:Math.min(.08,Math.abs(p.vx)*.0002);
   ctx.rotate(lean*direction);
   ctx.scale(direction*(1+squash*.6),1-squash);
-  if(atlas.complete&&atlas.naturalWidth){
-    const source=red?getRedAtlas()||atlas:atlas;
-    if(red&&source===atlas)ctx.filter='sepia(1) saturate(7) hue-rotate(315deg)';
+  const active=p.stageId===3&&poolAtlas.complete&&poolAtlas.naturalWidth?poolAtlas:atlas;
+  if(active.complete&&active.naturalWidth){
+    const source=red&&active===atlas?getRedAtlas()||atlas:active;
+    if(red&&source===active)ctx.filter='sepia(1) saturate(7) hue-rotate(315deg)';
     ctx.drawImage(source,frame*CELL,row*CELL,CELL,CELL,-CELL*.5*SCALE,-CELL*.92*SCALE,CELL*SCALE,CELL*SCALE);
   }else{
     ctx.fillStyle=red?'#ff534c':'#4d9b79';ctx.fillRect(-22,-58,44,58);

@@ -38,14 +38,15 @@ export function drawThrown(ctx,f){
  ctx.restore();
 }
 export function drawSwing(ctx,f){
- const t=Math.min(1,f.elapsed/f.duration),r=f.range,a=-1.25+2.4*t,straw=f.id==='straw';
+ const t=Math.min(1,f.elapsed/f.duration),r=f.range,a=f.angle??(-1.25+2.4*t),straw=f.id==='straw',lamp=f.id==='lamp';
  ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
- const start=Math.max(-1.25,a-.92),end=a+.07;
+ const start=Math.min(a,Math.max(lamp?-2.4:-1.25,a-.92)),end=a+.07;
  // Broad curved blade trail, tapering into a bright leading edge.
- ctx.beginPath();ctx.arc(0,0,r*.96,start,end);ctx.arc(0,0,r*.68,end,start,true);ctx.closePath();ctx.fillStyle=straw?'#ff8fc365':'#fff0bc80';ctx.fill();
- ctx.beginPath();ctx.arc(0,0,r*.94,start,end);ctx.lineWidth=5;ctx.strokeStyle=straw?'#ffb0d7':'#ffe7a9';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=9;ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,r*.96,start,end);ctx.arc(0,0,r*.68,end,start,true);ctx.closePath();ctx.fillStyle=lamp?'#6be7ff76':straw?'#ff8fc365':'#fff0bc80';ctx.fill();
+ ctx.beginPath();ctx.arc(0,0,r*.94,start,end);ctx.lineWidth=5;ctx.strokeStyle=lamp?'#84eaff':straw?'#ffb0d7':'#ffe7a9';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=9;ctx.stroke();
  ctx.beginPath();ctx.arc(0,0,r*.93,Math.max(start,end-.44),end);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.shadowBlur=0;
  for(let k=0;k<4;k++){const q=a-.16-k*.19;if(q<start)continue;const d=r*(.85+.035*k);ctx.beginPath();ctx.arc(Math.cos(q)*d,Math.sin(q)*d,2.2,0,Math.PI*2);ctx.fillStyle='#fff5de';ctx.fill()}
+ if(lamp){ctx.restore();return;} // Tube is baked into the full-body sprite; draw only the energy trail here.
  ctx.rotate(a);
  if(straw){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(r*.78,0);ctx.lineTo(r*.92,-15);ctx.strokeStyle='#842650';ctx.lineWidth=19;ctx.stroke();ctx.strokeStyle='#f58cb8';ctx.lineWidth=13;ctx.stroke();ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(r*.78,-3);ctx.lineTo(r*.92,-17);ctx.strokeStyle='#ffecf5';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#92375d';ctx.fillRect(0,-12,13,24);ctx.fillStyle='#ffc1d8';ctx.fillRect(3,-9,6,18);}
  else{const i=art(f.id);if(i.complete&&i.naturalWidth)ctx.drawImage(i,r*.55,-32,64,64)}
