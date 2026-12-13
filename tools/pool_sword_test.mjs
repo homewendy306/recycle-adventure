@@ -22,6 +22,6 @@ console.log('PASS: new stage 3 weapon, directional collision, real lamp category
 const {lampPose}=await import('../assets/script/core/skillPhysics.js');
 const origin={x:250,y:570},wind=lampPose(origin,1,0,.42),swing=lampPose(origin,1,.22,.42),finish=lampPose(origin,1,.40,.42),left=lampPose(origin,-1,.22,.42);
 assert.equal(wind.frame,0);assert.equal(swing.frame,6);assert.equal(finish.frame,11);
-assert(wind.angle<swing.angle&&swing.angle<finish.angle);assert(swing.x>origin.x+40);assert.equal(swing.x+left.x,2*origin.x);assert.equal(swing.y,left.y);
+assert(Math.abs(swing.angle)<1);assert(swing.x>origin.x);assert(swing.reach>15&&swing.reach<60);assert.equal(swing.x+left.x,2*origin.x);assert.equal(swing.y,left.y);
 assert(fs.existsSync(new URL('../assets/img/player/hero-lamp-swing-atlas.png',import.meta.url)));
 console.log('PASS: lamp twelve-frame pose, hand anchor, mirrored facing and sweep angle');

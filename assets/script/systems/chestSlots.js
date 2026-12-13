@@ -33,28 +33,19 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
   dialog.setAttribute('aria-labelledby', 'chestSlotsTitle');
   dialog.dataset.state = 'ready';
   dialog.innerHTML = `
-    <div class="chest-machine">
-      <header class="chest-slots-header">
-        <span class="chest-slots-mark" role="img" aria-label="資源回收">♻︎</span>
-        <h2 id="chestSlotsTitle" class="sr-only">資源回收拉霸機</h2><i class="gacha-bolt bolt-left" aria-hidden="true"></i><i class="gacha-bolt bolt-right" aria-hidden="true"></i>
-      </header>
-      <img class="chest-slot-mascot chest-slot-mascot-left" src="${symbols[0].src}" alt="" draggable="false">
-      <img class="chest-slot-mascot chest-slot-mascot-right" src="${symbols[symbols.length - 1].src}" alt="" draggable="false">
-      <div class="chest-slots-body">
-        <div class="chest-slot-reels" aria-label="三個小怪轉輪">
-          ${Array.from({length: 3}, (_, i) => `
-            <div class="chest-slot-reel" style="--reel-duration:${620 + i * 240}ms">
-              <div class="chest-slot-strip">${image(symbols[i % symbols.length])}</div>
-            </div>`).join('')}
-        </div>
-        <div class="gacha-front"><i class="gacha-light" aria-hidden="true"></i><div class="chest-slot-dispenser" role="img" aria-label="出貨口">
-          <span class="chest-slot-capsule" aria-hidden="true" hidden><span class="chest-slot-prize"></span></span>
-        </div><i class="gacha-light" aria-hidden="true"></i></div>
+    <div class="chest-machine chest-machine-reference">
+      <picture class="chest-machine-picture"><source media="(orientation:portrait)" srcset="assets/img/ui/chest-machine-portrait.webp"><img class="chest-machine-art" src="assets/img/ui/chest-machine-full.webp" alt="" draggable="false"></picture>
+      <h2 id="chestSlotsTitle" class="sr-only">資源回收拉霸機</h2>
+      <div class="chest-slot-reels" aria-label="三個小怪轉輪">
+        ${Array.from({length: 3}, (_, i) => `
+          <div class="chest-slot-reel" style="--reel-duration:${620 + i * 240}ms">
+            <div class="chest-slot-strip">${image(symbols[i % symbols.length])}</div>
+          </div>`).join('')}
       </div>
-      <button class="chest-slot-lever" type="button" aria-label="拉動拉桿" aria-keyshortcuts="Enter">
-        <span class="chest-slot-arm" aria-hidden="true"></span>
-        <span class="chest-slot-pivot" aria-hidden="true"></span>
-      </button>
+      <div class="chest-slot-dispenser" role="img" aria-label="出貨口">
+        <span class="chest-slot-capsule" aria-hidden="true" hidden><img class="chest-capsule-art" src="assets/img/ui/chest-capsule-gold.webp" alt="" draggable="false"></span>
+      </div>
+      <button class="chest-slot-lever" type="button" aria-label="拉動拉桿" aria-keyshortcuts="Enter"></button>
     </div>
     <p class="chest-slots-result" role="status"></p>
     <div class="chest-slot-actions">

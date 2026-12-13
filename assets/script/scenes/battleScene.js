@@ -286,7 +286,7 @@ export function battle(level,callbacks){
         }else{
           // The strike follows the hero's hand; each touched enemy is damaged once.
           if(f.kind==='thrust'){const grip=thrustGrip(p,f.dir,f.elapsed,f.duration);f.x=grip.x;f.y=grip.y;f.lunge=grip.lunge;}else if(f.id==='lamp'){f.prevAngle=f.angle;Object.assign(f,lampPose(p,f.dir,f.elapsed,f.duration));}else{f.x=p.x+f.dir*17;f.y=p.y-(p.crouch?27:47);}
-          for(const target of candidates)if((f.id!=='lamp'||(f.elapsed/f.duration>=.26&&f.elapsed/f.duration<=.92))&&!f.hitSet.has(target)&&(f.kind==='thrust'?thrustTouches(f,target,phase==='boss'):meleeTouches(f,target,phase==='boss'))){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
+          for(const target of candidates)if((f.id!=='lamp'||(f.elapsed/f.duration>=.42&&f.elapsed/f.duration<.92))&&!f.hitSet.has(target)&&(f.kind==='thrust'?thrustTouches(f,target,phase==='boss'):meleeTouches(f,target,phase==='boss'))){f.hitSet.add(target);resolveHit({...f,target});if(stopped)return;}
           if(f.ttl>0)fx.push(f);
         }
       }else if(f.kind==='pendingHit'){if(f.ttl<=0)resolveHit(f);else fx.push(f);if(stopped)return}
@@ -363,7 +363,7 @@ export function battle(level,callbacks){
       const a=boss.activeAttack;if(a?.stage==='windup'){const center=a.type==='ultimate'?boss.x:boss.x+a.dir*(a.range-22)/2;const radius=a.type==='ultimate'?a.range:(a.range+22)/2;paintDanger(ctx,center,boss.y,radius,worldTime);text('！'+a.name,boss.x,boss.y-270,22,'#fff1bd')}
       drawBoss(ctx,boss,worldTime);if(boss.transformTime>0)text('屬性變換 · '+(G[boss.garbageId].category==='general'?'S 一般垃圾':'A 資源回收'),boss.x,boss.y-268,25,'#ffe18d');
     }
-    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust'),lamp=fx.find(f=>f.kind==='physicalMelee'&&f.id==='lamp');if(thrust)drawThrust(ctx,thrust);if(lamp)drawSwing(ctx,lamp);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust,lamp});ctx.restore();
+    shadow(ctx,p.x,p.y,45);drawDashEffects(ctx,dashVisual,p,worldTime,C);const thrust=fx.find(f=>f.kind==='thrust'),lamp=fx.find(f=>f.kind==='physicalMelee'&&f.id==='lamp');if(thrust)drawThrust(ctx,thrust);ctx.save();if(p.hurtAnim>0)ctx.filter='brightness(1.18)';drawHero(ctx,p,{thrust,lamp});ctx.restore();
     if(p.chestShieldTime>0){
       ctx.save();
       ctx.beginPath();

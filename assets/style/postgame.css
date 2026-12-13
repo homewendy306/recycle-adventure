@@ -98,3 +98,16 @@ html:has(#screen > :is(.sorting-stage,.result-full,.power-room,.finale)),html:ha
 #screen > .result-full[data-power="metal"] {background-image:url("../img/ui/crystal-stage-metal.svg")}
 #screen .power-room .power-grid {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
 @media(orientation:portrait){#screen .power-room .power-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}}
+
+/* V21.69: retain the campus illustrations already used during gameplay. */
+#screen > .result-full{--reward-campus:url('../img/backgrounds/cyvs-zhongzheng-anime.jpg');background:linear-gradient(90deg,#132d3ab8,#132d3ae0),var(--reward-campus) center/cover no-repeat!important}
+#screen > .result-full[data-power="plastic"]{--reward-campus:url('../img/backgrounds/cyvs-hongdao-anime.jpg')}
+#screen > .result-full[data-power="metal"]{--reward-campus:url('../img/backgrounds/cyvs-pool-anime.jpg')}
+#screen > .power-room,#screen > .finale{background:linear-gradient(180deg,#102b3dbb,#112d3cdd),url('../img/backgrounds/cyvs-gate-anime.jpg') center/cover no-repeat!important}
+#screen .sorting-stage.sorting-stage-minimal .sorting-clear-overlay{background:none!important}
+#screen .sorting-score-scrim{background:linear-gradient(#142d40ad,#112b39e8)!important}
+#screen .result-full::before,#screen .result-full::after,#screen .power-room::before,#screen .power-room::after,#screen .finale-rays{display:none!important}
+#screen .power-room .power-tile,#screen .power-room .power-tile.owned{background:linear-gradient(180deg,#15394d9c,#112b3cdd);border:2px solid #a8c6bd;box-shadow:0 4px 0 #102d3d,inset 0 0 0 2px #f4e3b31a;border-radius:12px}
+#screen .power-room .power-tile.owned{border-color:#e4c47e}
+#screen .power-room .final-gate,#screen .result-full .result-score-board{background:#173745e8;border:2px solid #b4c5b1;box-shadow:0 4px 0 #0d2330;border-radius:10px}
+#screen :is(.result-crystal-art,.collection-jewel,.sorting-gem-art) .reward-orbit{opacity:.35;box-shadow:none}

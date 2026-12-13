@@ -16,7 +16,7 @@ function segmentBox(x,y,dx,dy,b){
 export function meleeTouches(f,e,boss=false){
  const b=bodyBox(e,boss),pad=15,expanded={l:b.l-pad,r:b.r+pad,t:b.t-pad,b:b.b+pad};
  const a0=f.prevAngle??(-1.25+2.4*clamp((f.prevElapsed??f.elapsed)/f.duration,0,1)),a1=f.angle??(-1.25+2.4*clamp(f.elapsed/f.duration,0,1));
- for(let i=0;i<=3;i++){const angle=a0+(a1-a0)*i/3;if(segmentBox(f.x,f.y,f.dir*Math.cos(angle)*f.range,Math.sin(angle)*f.range,expanded))return true;}
+ for(let i=0;i<=3;i++){const angle=a0+(a1-a0)*i/3;if(segmentBox(f.x,f.y,f.dir*Math.cos(angle)*(f.reach??f.range),Math.sin(angle)*(f.reach??f.range),expanded))return true;}
  return false;
 }
 export function updateRoamer(e,p,enemies,map,dt){
@@ -55,9 +55,9 @@ export function thrustTouches(f,e,boss=false){const b=bodyBox(e,boss),pad=13;con
 export function thrustGrip(p,dir,elapsed,duration){const q=clamp(elapsed/duration,0,1),lunge=16*Math.sin(Math.PI*q);return {x:p.x+dir*(44+lunge),y:p.y-40,lunge};}
 
 // Whole-body sword sprite and collision use the same baked hand positions.
-const LAMP_ANCHORS=[[-2.626, -62.71, -2.1], [-3.72, -62.654, -1.9], [-2.626, -62.71, -1.65], [1.755, -62.74, -1.38], [49.519, -31.906, -1.04], [51.624, -28.374, -0.64], [53.038, -25.633, -0.22], [52.112, -27.468, 0.14], [50.603, -30.158, 0.45], [48.623, -28.026, 0.7], [47.09, -30.533, 0.87], [46.55, -31.35, 0.9]];
+const LAMP_ANCHORS=[[-13.59, -25.93, 0.644, 18.52], [-17.91, -27.79, 0.412, 21.57], [-17.29, -58.05, -2.644, 24.59], [-11.73, -69.16, -2.611, 20.76], [19.14, -41.99, 0.56, 37.18], [37.67, -45.7, 0.285, 26.38], [37.05, -40.14, 0.49, 20.99], [26.55, -21.61, 0.6, 28.43], [24.7, -24.7, 0.522, 23.51], [-13.59, -23.46, 0.477, 20.16], [-10.5, -22.23, 0.53, 20.76], [-11.12, -22.85, 0.579, 19.18]];
 export function lampPose(p,dir,elapsed,duration){
  const q=clamp(elapsed/duration,0,1),frame=Math.min(11,Math.floor(q*12));
- const [hx,hy,angle]=LAMP_ANCHORS[frame];
- return {frame,angle,x:p.x+dir*hx,y:p.y+hy};
+ const [hx,hy,angle,reach]=LAMP_ANCHORS[frame];
+ return {frame,angle,reach,x:p.x+dir*hx,y:p.y+hy};
 }

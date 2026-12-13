@@ -57,9 +57,11 @@ if(typeof document!=='undefined'){
         frame.focus({preventScroll:true});
       }
       const mode=hostedScene(screen?.firstElementChild);
-      const native=Boolean(mode && mode!=='map');
+      const slot=Boolean(screen?.querySelector?.('.overlay .dialog.chest-slots'));
+      const native=slot||Boolean(mode && mode!=='map');
       frame.classList.toggle('native-scene',native);
-      gameDocument?.documentElement?.classList.toggle('native-post-scene',native);
+      gameDocument?.documentElement?.classList.toggle('native-post-scene',native&&!slot);
+      gameDocument?.documentElement?.classList.toggle('native-slot-scene',slot);
       if(mode && !native){
         document.documentElement.dataset.hostedScene=mode;
         document.documentElement.dataset.hostedPower=screen.firstElementChild.dataset.power||'paper';
@@ -72,9 +74,9 @@ if(typeof document!=='undefined'){
     updateBackdrop();
     if(screen){
       sceneObserver=new MutationObserver(records=>{
-        if(records.some(({target})=>target===screen||target.id==='sortingClear'))updateBackdrop();
+        if(records.some(({target})=>target===screen||target.id==='sortingClear'||target.classList?.contains('chest-slots')))updateBackdrop();
       });
-      sceneObserver.observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+      sceneObserver.observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
     }
   }
   watchScene();

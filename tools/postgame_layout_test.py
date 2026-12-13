@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def data(f):return 'data:'+(mimetypes.guess_type(str(f))[0] or 'application/octet-stream')+';base64,'+base64.b64encode(f.read_bytes()).decode()
 css='\n'.join((ROOT/'assets/style'/f).read_text() for f in ['index.css','defeat.css','postgame.css'])
 # Preserve artwork in the isolated document; no HTTP navigation is needed.
-css=re.sub(r'url\([\'"]?(\.\./[^\)\'"]+)[\'"]?\)',lambda m:'url("'+data((ROOT/'assets/style'/m[1]).resolve())+'")' if ('crystal-stage-' in m[1] or '/font/' in m[1]) and (ROOT/'assets/style'/m[1]).is_file() else m[0],css)
+css=re.sub(r'url\([\'"]?(\.\./[^\)\'"]+)[\'"]?\)',lambda m:'url("'+data((ROOT/'assets/style'/m[1]).resolve())+'")' if ('crystal-stage-' in m[1] or '/font/' in m[1] or 'cyvs-' in m[1]) and (ROOT/'assets/style'/m[1]).is_file() else m[0],css)
 # Avoid enormous irrelevant home wind animation in test only.
 html=re.sub(r'<link[^>]+>|<script[^>]*>.*?</script>','',(ROOT/'game.html').read_text(),flags=re.S)
 html=html.replace('</head>','<style>'+css+'</style></head>')
