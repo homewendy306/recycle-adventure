@@ -3497,3 +3497,13 @@ html.touch-device #app .account-dialog .remember-account{min-height:40px}
 @media (max-height: 450px) and (orientation: landscape) {
   .leaderboard-scroll {max-height: 44cqh}
 }
+
+/* Boss forms also identify their category in text and with different ring patterns. */
+.boss-attribute[data-form="recycle"] {
+  --category-color: #185647;
+  border-color: #72e5b7;
+}
+.boss-attribute[data-form="general"] {
+  --category-color: #633574;
+  border-color: #dca3f6;
+}
