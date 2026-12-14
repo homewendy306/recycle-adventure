@@ -1,0 +1,62 @@
+/* V21.77: landscape mobile layout. Desktop stage coordinates remain unchanged. */
+.orientation-gate[hidden]{display:none!important}
+.orientation-gate{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:24px;background:radial-gradient(ellipse at 50% 22%,#365e61,#132c36 70%);color:#fff7e6;text-align:center;touch-action:manipulation;outline:none}
+.orientation-card{width:min(100%,380px);display:grid;justify-items:center;gap:16px;padding:20px 12px}
+.orientation-logo{width:min(76%,260px);height:auto;max-height:24vh;object-fit:contain;filter:drop-shadow(0 4px 8px #071b2b)}
+.orientation-icon{width:112px;height:100px;color:#f0d79e}
+.orientation-card h1{font-size:clamp(21px,5.6vw,30px);color:#fff4d7;line-height:1.3;margin:0}
+.orientation-card p{font-size:15px;color:#e0ede9;line-height:1.7;margin:0}
+.orientation-card .orientation-hint{font-size:13px;color:#b9d0cc}
+html.touch-device body.fixed-game{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);height:100dvh}
+html.touch-device #stageViewport{left:calc(50% + (env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))/2);top:calc(50% + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/2)}
+html.touch-device #stageViewport.native-scene{left:env(safe-area-inset-left,0px);top:env(safe-area-inset-top,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+html.touch-device #stageViewport.mobile-modal{left:env(safe-area-inset-left,0px);top:max(var(--modal-top,0px),env(safe-area-inset-top,0px));width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:min(calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),var(--modal-height,100dvh));transform:none;--stage-vw:1vw;--stage-vh:1dvh;--stage-vmin:1vmin;--stage-vmax:1vmax;--available-h:var(--modal-height,100dvh)}
+html.touch-device #app button,html.touch-device #app select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.touch-device #app .account-dialog input{font-size:16px;touch-action:auto}
+html.touch-device #app .account-dialog .eye-toggle,html.touch-device #app .account-close{width:44px;min-width:44px;height:44px}
+html.touch-device #app .modal-card:has(.account-dialog),html.touch-device #app .modal-card:has(.leaderboard-dialog){max-height:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.touch-device #app .account-layout{grid-template-columns:1fr}
+html.touch-device #app .account-hero{display:none}
+html.touch-device #app .modal-card:has(.account-dialog){max-width:480px;width:min(94%,480px)}
+html.touch-device #app .account-content{padding:12px 18px;gap:8px}
+html.touch-device #app .account-dialog .auth-tab,html.touch-device #app .account-dialog .account-guest{min-height:44px}
+/* MOBA-inspired discrete direction buttons and three round action buttons. */
+html:not(.touch-device) #app .touch-controls{display:none}
+html.touch-device #app .touch-controls{display:flex;position:absolute;left:18px;right:18px;bottom:16px;z-index:9;justify-content:space-between;align-items:end;gap:0;padding:0;background:none;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+html.touch-device #app .touch-group{display:grid;gap:5px;align-items:center;pointer-events:none}
+html.touch-device #app .touch-move{grid-template-columns:repeat(3,100px);grid-template-rows:repeat(3,100px);grid-template-areas:'. up .' 'left . right' '. down .';gap:0;background:radial-gradient(circle,#132b3a65 0 23%,#182b3a55 24% 65%,transparent 66%)}
+html.touch-device #app .touch-move [data-key=ArrowUp]{grid-area:up}
+html.touch-device #app .touch-move [data-key=ArrowDown]{grid-area:down}
+html.touch-device #app .touch-move [data-key=ArrowLeft]{grid-area:left}
+html.touch-device #app .touch-move [data-key=ArrowRight]{grid-area:right}
+html.touch-device #app .touch-key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:auto;touch-action:none;min-width:100px;width:100px;min-height:100px;height:100px;padding:5px!important;font-size:22px;font-weight:900;line-height:1.1;border:3px solid #d6c3a0;border-radius:50%;color:#fff9eb;background:radial-gradient(circle at 40% 28%,#668698ce,#1c3547e8 75%);box-shadow:inset 0 0 0 3px #ffffff13,0 4px 9px #0008;text-shadow:0 2px 3px #000b;transform:none;transition:none;-webkit-touch-callout:none}
+html.touch-device #app .touch-move .touch-key{border-radius:22px;background:linear-gradient(#48616cba,#182e3cdd);border-color:#c1d1d3bc}
+html.touch-device #app .touch-icon{display:grid;place-items:center;width:46px;height:46px;pointer-events:none}
+html.touch-device #app .touch-icon svg,html.touch-device #app .touch-icon img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0006)}
+html.touch-device #app .touch-label{white-space:nowrap;pointer-events:none}
+html.touch-device #app .touch-actions{grid-template-columns:repeat(2,110px);grid-template-rows:100px 110px;grid-template-areas:'. dash' 'recycle general';gap:12px!important;justify-items:center}
+html.touch-device #app .touch-actions [data-key=ShiftLeft]{grid-area:dash;color:#fff3b8;background:radial-gradient(circle at 35% 25%,#ad8a44e8,#493821ec 75%);border-color:#e3c181}
+html.touch-device #app .touch-actions [data-key=KeyA]{grid-area:recycle;background:radial-gradient(circle at 35% 25%,#5aa96ee8,#234b35f0 75%);border-color:#a1df97;width:110px;height:110px}
+html.touch-device #app .touch-actions [data-key=KeyS]{grid-area:general;background:radial-gradient(circle at 35% 25%,#678dc1e8,#26395df0 75%);border-color:#b8d5fb;width:110px;height:110px}
+html.touch-device #app .touch-actions .touch-icon{width:54px;height:54px}
+html.touch-device #app .touch-key.recommended{outline:4px solid #ffdf80;box-shadow:0 0 18px #ffcf57,0 4px 9px #0008}
+html.touch-device #app .touch-key.held[data-key]{background:#eac575;color:#16303b;box-shadow:inset 0 3px 6px #613d19;transform:scale(.94)}
+html.touch-device #app .player-hud{width:350px;grid-template-columns:60px minmax(0,1fr);padding:7px 12px;gap:10px;bottom:2%;pointer-events:none}
+html.touch-device #app .hud-portrait{width:60px;height:60px}
+html.touch-device #app .player-hud .weapon-dock{display:none}
+html.touch-device #app .touch-key:focus-visible{outline:3px solid #fff1b0;outline-offset:3px}
+.sorting-trash{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sorting-trash img,.sorting-bin img{-webkit-user-drag:none;user-select:none}
+.sorting-trash.touch-dragging{opacity:.45}
+.sorting-touch-ghost{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,-50%);display:grid;place-content:center;justify-items:center;padding:4px;background:#f5f2e4e8;border:2px solid #e4ba68;border-radius:12px;box-shadow:0 8px 20px #0006;color:#193a35;overflow:hidden}
+.sorting-touch-ghost .sorting-trash-art{width:100%;min-height:0;height:75%}.sorting-touch-ghost img{width:100%;height:100%;object-fit:contain}.sorting-touch-ghost .sorting-trash-name{font-size:12px;text-align:center}
+@media(prefers-reduced-motion:reduce){.orientation-icon{animation:none}}
+
+/* Dialogs use actual screen pixels for tap targets; battle is paused underneath. */
+html.touch-device #app .modal-card,html.touch-device #app .dialog:not(.chest-slots){max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.touch-device #app .modal-card button:not(.eye-toggle),html.touch-device #app .dialog:not(.chest-slots) button{min-height:44px;touch-action:manipulation}
+html.touch-device #app .quiz-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html.touch-device #app .quiz-options button{font-size:15px;line-height:1.3}
+html.touch-device #app .quiz-key-hint{display:none}
+html.touch-device #app .quiz-options button kbd{display:none}
+html.touch-device #app .dialog.chest-slots .chest-slots-button{min-height:36px;touch-action:manipulation}

@@ -111,3 +111,123 @@ html:has(#screen > :is(.sorting-stage,.result-full,.power-room,.finale)),html:ha
 #screen .power-room .power-tile.owned{border-color:#e4c47e}
 #screen .power-room .final-gate,#screen .result-full .result-score-board{background:#173745e8;border:2px solid #b4c5b1;box-shadow:0 4px 0 #0d2330;border-radius:10px}
 #screen :is(.result-crystal-art,.collection-jewel,.sorting-gem-art) .reward-orbit{opacity:.35;box-shadow:none}
+/* V21.70: member collection uses all server slots, not the three local slots. */
+#screen .power-room.member-collection .power-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
+#screen .power-room.member-collection .power-copy strong{font-size:clamp(10px,min(1.55vw,2.1vh),19px);padding:2px 4px}
+#screen .power-room.member-collection .power-copy small{font-size:clamp(9px,1.45vh,15px)}
+.unknown-gem{display:grid;place-items:center;font-size:clamp(22px,6vh,70px);color:#dce9df;height:100%;text-shadow:0 2px 5px #000}
+.unknown-gem.unowned{opacity:.35;filter:grayscale(1)}
+.local-member-notice{font-size:clamp(10px,1.5vh,16px);color:#fff5cf}
+@media(orientation:portrait){#screen .power-room.member-collection .power-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}#screen .power-room.member-collection .power-copy strong{font-size:clamp(9px,2.5vw,15px)}}
+
+/* Collection gems use the center of the available card art area. */
+#screen .power-room .power-tile .collection-jewel > .power-gem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(84%, 240px);
+  height: min(88%, 240px);
+  filter: none;
+}
+#screen .power-room.member-collection .power-tile .collection-jewel > .power-gem {
+  width: min(86%, 168px);
+  height: min(88%, 168px);
+}
+#screen .power-room .collection-jewel > .power-gem img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  /* Compensate for the original art's wider transparent margin on the left. */
+  translate: -9% 0;
+}
+#screen .power-room .collection-jewel[data-power="paper"] > .power-gem img {
+  translate: -10% 0;
+}
+#screen .power-room .power-tile .collection-jewel::before {
+  display: none;
+}
+#screen .power-room .power-tile.owned {
+  background: radial-gradient(ellipse at 50% 37%,color-mix(in srgb,var(--power-color) 21%,#14334d),#101f34 76%);
+  box-shadow: inset 0 0 0 2px #f4e3b329, 0 4px 0 #102d3d;
+}
+.collection-energy {
+  position: absolute;
+  inset: 0;
+  color: var(--power-color);
+  pointer-events: none;
+}
+.collection-energy::before,
+.collection-energy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: min(96%, 270px);
+  height: 94%;
+  margin: auto;
+}
+.collection-energy::before {
+  background: radial-gradient(ellipse, currentColor 0%, transparent 69%);
+  opacity: .42;
+  animation: collection-aura 3.6s ease-in-out infinite alternate;
+}
+.collection-energy::after {
+  inset: 17% 0 0;
+  width: min(78%, 190px);
+  height: 51%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor, inset 0 0 8px currentColor;
+  opacity: .42;
+  animation: collection-wave 3.4s ease-out infinite;
+}
+.collection-energy i {
+  --spark-drift: 9px;
+  position: absolute;
+  top: 70%;
+  left: 26%;
+  width: clamp(3px,.55vw,6px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbe2;
+  box-shadow: 0 0 7px 2px currentColor;
+  opacity: 0;
+  animation: collection-spark 2.8s linear infinite;
+}
+.collection-energy i:nth-child(2) {left: 74%; --spark-drift: -14px; animation-delay: -.85s}
+.collection-energy i:nth-child(3) {left: 35%; --spark-drift: -10px; animation-delay: -1.7s}
+#screen .power-room .owned .power-gem img {
+  filter: drop-shadow(0 0 7px var(--power-color));
+  animation: collection-float 3.6s ease-in-out infinite;
+}
+@keyframes collection-aura {
+  from {opacity: .24; transform: scale(.82)}
+  to {opacity: .64; transform: scale(1.08)}
+}
+@keyframes collection-wave {
+  0% {opacity: .52; transform: scale(.58,.43)}
+  100% {opacity: 0; transform: scale(1.2,.95)}
+}
+@keyframes collection-spark {
+  0% {opacity: 0; transform: translate(0,0)}
+  24% {opacity: .9}
+  72% {opacity: .68}
+  100% {opacity: 0; transform: translate(var(--spark-drift),clamp(-85px,-12vh,-20px))}
+}
+@keyframes collection-float {
+  0%,100% {transform: translateY(2%)}
+  50% {transform: translateY(-4%)}
+}
+@media (orientation: portrait) {
+  #screen .power-room .power-tile .collection-jewel > .power-gem {width: min(87%, 164px)}
+  #screen .power-room.member-collection .power-tile .collection-jewel > .power-gem {width: min(84%, 130px)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-energy::before,
+  .collection-energy::after,
+  .collection-energy i,
+  #screen .power-room .owned .power-gem img {animation: none}
+}

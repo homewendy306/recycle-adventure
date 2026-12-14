@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 css=(ROOT/'assets/style/index.css').read_text()
 css=re.sub(r"url\(['\"]?\.\./img/([^)'\"]+)['\"]?\)",lambda m: 'url(data:image/jpeg;base64,'+base64.b64encode((ROOT/'assets/img'/m[1]).read_bytes()).decode()+')' if m[1].endswith('.jpg') else m[0],css)
-html=(ROOT/'game.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js"></script>','')
+html=(ROOT/'index.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css?v=21.76">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js?v=21.76"></script>','')
 garbage=(ROOT/'assets/data/garbage.js').read_text().replace('export const','const',1)
 garbage=re.sub(r'"assets/img/garbage/([^"\n]+)"',lambda m:json.dumps('data:image/svg+xml;base64,'+base64.b64encode((ROOT/'assets/img/garbage'/m[1]).read_bytes()).decode()),garbage)
 categories=(ROOT/'assets/data/categories.js').read_text().replace('export const','const',1)

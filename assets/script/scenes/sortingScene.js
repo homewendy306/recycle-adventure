@@ -2,7 +2,7 @@ import {sfx,speakEffect,stopSpokenEffect} from '../core/audio.js';
 import {show,screen,onLeave} from '../scene.js';
 import {GARBAGE,CATEGORIES} from '../data.js';
 import {POWERS} from '../../data/powers.js';
-import {CONFIG} from '../config.js';
+import {CONFIG,stageFullScore} from '../config.js';
 
 const campusBins=new Set(['paper','plastic','general','metal']);
 function binImage(category){
@@ -50,7 +50,7 @@ export function sorting(level,score,done,onComplete){
           <div class="bins sorting-bins-grid sorting-bins-grid-minimal" style="--bin-count:${level.categories.length}">
             ${level.categories.map(c=>`<button class="bin sorting-bin sorting-bin-trashcan" data-cat="${c}" style="--bin-color:${CATEGORIES[c].color}"><span class="sorting-bin-lid" aria-hidden="true"></span><span class="sorting-bin-mouth" aria-hidden="true"></span><span class="sorting-bin-body"><span class="sorting-bin-icon"><img src="${binImage(c)}" alt=""></span><strong>${CATEGORIES[c].name}</strong></span></button>`).join('')}
           </div>
-          <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">將垃圾拖入正確分類桶。</p>
+          <p class="feedback sorting-feedback sorting-feedback-minimal" id="feedback" role="status" aria-live="polite">拖曳垃圾，或點選垃圾後點分類桶。</p>
         </section>
       </div>
     </div>
@@ -71,7 +71,10 @@ export function sorting(level,score,done,onComplete){
               <small id="clearPowerLabel"></small>
             </figcaption>
           </figure>
-          <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
+          <div class="sorting-clear-points">
+            <div class="sorting-clear-score"><span>分類加分</span><strong id="clearEarned">0</strong></div>
+            <div class="sorting-clear-total">本次得分 <strong id="clearTotal">0</strong> ／ 關卡滿分 <strong>${stageFullScore(level)}</strong> 分</div>
+          </div>
         </div>
       </div>
       <footer class="toolbar score-actions">
@@ -84,7 +87,15 @@ export function sorting(level,score,done,onComplete){
   let active=true;
   const timers=new Set();
   const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(active&&stage.isConnected)fn()},ms);timers.add(t);};
-  onLeave(()=>{active=false;for(const t of timers)clearTimeout(t);timers.clear();stopSpokenEffect()});
+  const touchController=new AbortController();
+  let drag=null,suppressClickCard=null,suppressClickUntil=0;
+  function stopDrag(){
+    if(!drag)return;
+    const old=drag;drag=null;old.ghost?.remove();old.card.classList.remove('touch-dragging');
+    stage.querySelectorAll('.sorting-bin.drop-ready').forEach(b=>b.classList.remove('drop-ready'));
+    try{if(old.card.hasPointerCapture(old.pointer))old.card.releasePointerCapture(old.pointer)}catch{}
+  }
+  onLeave(()=>{stopDrag();touchController.abort();active=false;for(const t of timers)clearTimeout(t);timers.clear();stopSpokenEffect()});
   const progressEl=document.getElementById('progress');
   const earnedEl=document.getElementById('sortingEarned');
   const clearEl=document.getElementById('sortingClear');
@@ -101,16 +112,18 @@ export function sorting(level,score,done,onComplete){
     if(finished||!active||!stage.isConnected) return;
     finished=true;
     sfx('clear');
+    const total=score+earned+CONFIG.score.clear;
     clearEarned.textContent = `+${earned}`;
+    stage.querySelector('#clearTotal').textContent=total;
     if(reward){
-      stage.querySelector('#clearPowerLabel').textContent=reward.first?'獲得資源回收之力！':'已收藏 · 本次不重複獲得';
+      stage.querySelector('#clearPowerLabel').textContent=reward.online?'本機通關 · 線上保存狀態見結算畫面':reward.first?'獲得資源回收之力！':'已收藏 · 本次不重複獲得';
     }
     stage.classList.add('sorting-finished');
     stage.querySelector('.sorting-shell').inert=true;
     clearEl.hidden=false;
     requestAnimationFrame(()=>{if(active)clearEl.classList.add('show')});
     const finishBtn=document.getElementById('finishStageBtn');
-    finishBtn.onclick=e=>{if(!active||e.currentTarget.disabled)return;e.currentTarget.disabled=true;done(score+earned+CONFIG.score.clear,earned,reward)};
+    finishBtn.onclick=e=>{if(!active||e.currentTarget.disabled)return;e.currentTarget.disabled=true;done(total,earned,reward)};
     finishBtn.focus({preventScroll:true});
   }
 
@@ -194,14 +207,49 @@ export function sorting(level,score,done,onComplete){
 
   for(const el of screen.querySelectorAll('.sorting-trash')){
     el.onclick=()=>{
+      if(suppressClickCard===el&&performance.now()<suppressClickUntil)return;
       if(!remaining.has(el.dataset.id)||finished)return;
       selected=el.dataset.id;
       screen.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===el));
       feedbackEl.textContent='已選擇：'+GARBAGE[selected].name;
     };
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
-    el.ondragstart=e=>{if(!remaining.has(el.dataset.id)||finished){e.preventDefault();return}selected=el.dataset.id;e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';screen.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===el))};
+    el.ondragstart=e=>{if(drag){e.preventDefault();return}if(!remaining.has(el.dataset.id)||finished){e.preventDefault();return}selected=el.dataset.id;e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';screen.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===el))};
   }
+  // Native HTML drag/drop is retained for mouse; fingers and pens use pointer capture.
+  const opts={signal:touchController.signal};
+  const binAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.sorting-bin');
+  const clearReady=()=>stage.querySelectorAll('.sorting-bin.drop-ready').forEach(b=>b.classList.remove('drop-ready'));
+  for(const card of stage.querySelectorAll('.sorting-trash')){
+    card.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'||e.button!==0||drag||finished||!remaining.has(card.dataset.id))return;
+      drag={pointer:e.pointerId,card,id:card.dataset.id,x:e.clientX,y:e.clientY,ghost:null};
+      try{card.setPointerCapture(e.pointerId)}catch{}
+    },opts);
+    card.addEventListener('pointermove',e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+        const rect=card.getBoundingClientRect();
+        const ghost=card.cloneNode(true);ghost.className='sorting-touch-ghost';ghost.removeAttribute('data-id');ghost.removeAttribute('tabindex');ghost.removeAttribute('role');ghost.removeAttribute('draggable');ghost.setAttribute('aria-hidden','true');
+        Object.assign(ghost.style,{width:`${rect.width}px`,height:`${rect.height}px`});
+        document.body.append(ghost);drag.ghost=ghost;card.classList.add('touch-dragging');
+        selected=drag.id;stage.querySelectorAll('.sorting-trash').forEach(x=>x.classList.toggle('selected',x===card));
+      }
+      if(!drag.ghost)return;
+      e.preventDefault();drag.ghost.style.left=`${e.clientX}px`;drag.ghost.style.top=`${e.clientY}px`;clearReady();binAt(e)?.classList.add('drop-ready');
+    },opts);
+    card.addEventListener('pointerup',e=>{
+      if(drag?.pointer!==e.pointerId)return;
+      const {ghost,id}=drag,bin=ghost?binAt(e):null;stopDrag();
+      if(!ghost)return; // A normal tap is handled by click; do not fire both paths.
+      suppressClickCard=card;suppressClickUntil=performance.now()+350;
+      e.preventDefault();
+      if(bin&&stage.contains(bin)&&active&&!finished&&remaining.has(id)){speakEffect(CATEGORIES[bin.dataset.cat].name);place(id,bin.dataset.cat,{x:e.clientX,y:e.clientY})}
+    },opts);
+    for(const type of ['pointercancel','lostpointercapture'])card.addEventListener(type,e=>{if(drag?.pointer===e.pointerId)stopDrag()},opts);
+    card.addEventListener('contextmenu',e=>e.preventDefault(),opts);
+  }
+  document.addEventListener('gameinputreset',stopDrag,opts);
   for(const b of screen.querySelectorAll('.sorting-bin')){
     b.ondragover=e=>{e.preventDefault();b.classList.add('drop-ready');e.dataTransfer.dropEffect='move'};
     b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove('drop-ready')};

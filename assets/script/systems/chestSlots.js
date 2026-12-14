@@ -34,7 +34,12 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
   dialog.dataset.state = 'ready';
   dialog.innerHTML = `
     <div class="chest-machine chest-machine-reference">
-      <picture class="chest-machine-picture"><source media="(orientation:portrait)" srcset="assets/img/ui/chest-machine-portrait.webp"><img class="chest-machine-art" src="assets/img/ui/chest-machine-full.webp" alt="" draggable="false"></picture>
+      <picture class="chest-machine-picture"><source media="(orientation:portrait)" srcset="assets/img/ui/chest-machine-live-portrait.webp"><img class="chest-machine-art" src="assets/img/ui/chest-machine-live.webp" alt="" draggable="false"></picture>
+      <div class="chest-live-lights" aria-hidden="true">
+        ${[[12.5,9.7],[29,10.5],[50,3],[70,10.5],[86.9,9.7],[13.2,92],[85,92]].map(([x,y],i)=>`<i class="chest-lamp" style="--x:${x}%;--y:${y}%;--delay:${i*-.52}s"></i>`).join('')}
+        <div class="chest-metal-glint"></div>
+      </div>
+      <svg class="chest-lever-art" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"><g class="chest-lever-arm"><image href="assets/img/ui/chest-lever.webp" x="1505" y="593" width="151" height="257"/></g></svg>
       <h2 id="chestSlotsTitle" class="sr-only">資源回收拉霸機</h2>
       <div class="chest-slot-reels" aria-label="三個小怪轉輪">
         ${Array.from({length: 3}, (_, i) => `
@@ -43,7 +48,7 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
           </div>`).join('')}
       </div>
       <div class="chest-slot-dispenser" role="img" aria-label="出貨口">
-        <span class="chest-slot-capsule" aria-hidden="true" hidden><img class="chest-capsule-art" src="assets/img/ui/chest-capsule-gold.webp" alt="" draggable="false"></span>
+        <span class="chest-slot-capsule" aria-hidden="true" hidden><span class="chest-prize-halo"></span><span class="chest-prize-rays"></span>${Array.from({length:8},(_,i)=>`<i class="chest-prize-spark" style="--a:${i*45}deg;--d:${i*.065}s"></i>`).join('')}<img class="chest-capsule-art" src="assets/img/ui/chest-capsule-gold.webp" alt="" draggable="false"></span>
       </div>
       <button class="chest-slot-lever" type="button" aria-label="拉動拉桿" aria-keyshortcuts="Enter"></button>
     </div>
@@ -103,9 +108,9 @@ export function mountChestSlots(dialog, symbols, onFinish, playSound) {
           claim.hidden = false;
           claim.focus({preventScroll:true});
           playSound('correct');
-        }, 650);
+        }, 850);
       }, 1110);
-    }, 230);
+    }, 480);
   };
 
   claim.onclick = () => {

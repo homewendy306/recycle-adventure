@@ -1,3 +1,4 @@
+import {isDeviceSuspended} from '../core/mobile.js';
 import {playerContact,projectileTouches,meleeTouches,updateRoamer,advanceBoomerang,boomerangTouches,thrustTouches,thrustGrip,lampPose} from '../core/skillPhysics.js';
 import {drawThrown,drawSwing,drawBoomerang,drawThrust} from '../core/skillArt.js';
 import {drawStage02Monster,drawStage03Monster} from '../core/stage02MonsterSprite.js';
@@ -62,8 +63,8 @@ function randomizeMonsters(level,map){
 }
 
 export function battle(level,callbacks){
-  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><span class="chest-effect" id="chestEffect" hidden></span><img class="hud-portrait" src="assets/img/ui/hud-hero-${level.id===3?3:1}.png" alt=""><div class="hud-vitals"><span class="hud-stage-name">${level.name}</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup()}</div>`);
-  bindTouchControls(screen);
+  show(`<div class="game-wrap"><div class="game-viewport"><canvas id="game" width="1280" height="710"></canvas><div class="stage-center" id="stageCenter"><b>STAGE ${String(level.id).padStart(2,'0')} · ${level.name}</b><span id="left"></span></div><div id="bossHUD" class="boss-hud" hidden><div class="boss-info"><b id="bossName"></b><span id="bossStatus"></span></div><div class="boss-vitals"><div class="boss-meter"><i id="bossFill"></i><span id="bossHP"></span></div><div id="bossWeak" class="boss-attribute" aria-live="polite"><span id="bossCategory" class="boss-category"></span><span class="boss-recommend"><kbd id="bossKey"></kbd><img id="bossWeaponImage" alt=""><span><small>推薦技能</small><strong id="bossWeaponName"></strong></span></span></div></div></div><div class="score-badge" id="score"></div><div class="player-hud"><span id="jumpReady" class="jump-ready" hidden>二段跳就緒</span><span class="chest-effect" id="chestEffect" hidden></span><img class="hud-portrait" src="assets/img/ui/hud-hero-${level.id===3?3:1}.png" alt=""><div class="hud-vitals"><span class="hud-stage-name">${level.name}</span><div class="hp-meter"><i id="hpFill"></i><span id="hp"></span></div></div><div class="weapon-dock" id="weapons"></div></div></div>${touchMarkup(level.weapons)}</div>`);
+  const unbindTouch=bindTouchControls(screen);
   setMusic('battle');
   clearInput();
   const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -108,6 +109,7 @@ export function battle(level,callbacks){
       document.getElementById('bossStatus').textContent=boss.hp/boss.maxHP<=(boss.ultimateThreshold??.2)?'危險 · 殘血階段':'';
       document.getElementById('bossHP').textContent=`${boss.hp} / ${boss.maxHP}`;document.getElementById('bossFill').style.width=(boss.hp/boss.maxHP*100)+'%';
     }
+    screen.querySelectorAll('.touch-actions [data-key]').forEach(btn=>{const i=btn.dataset.key==='KeyA'?0:btn.dataset.key==='KeyS'?1:-1;if(i<0)return;const w=W[level.weapons[i]];btn.classList.toggle('recommended',Boolean(cat&&cat===(w.battleCategory??G[w.garbageId].category)));});
     weaponsEl.innerHTML=level.weapons.map((id,i)=>{const w=W[id],category=w.battleCategory??G[w.garbageId].category,recommended=cat===category;return `<button class="weapon-btn ${i===wi?'active':''} ${recommended?'recommended':''}" data-w="${i}" aria-label="${i===0?'A':'S'} ${i===0?'資源回收':'一般垃圾'}${recommended?' 推薦技能':''}"><kbd class="hud-key">${i===0?'A':'S'}</kbd><img src="assets/img/garbage/${id}.svg" alt=""><span><b>${i===0?'資源回收':'一般垃圾'}</b></span>${recommended?'<span class="recommend-tag">推薦</span>':''}</button>`}).join('');
     weaponsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{attack(+b.dataset.w);b.blur?.()});
   }
@@ -171,7 +173,7 @@ export function battle(level,callbacks){
     heals=[];chests=[];hud();
   }
   function attack(index){
-    if(cool>0||p.attackAnim>0||paused||stopped||victoryDelay>0)return;
+    if(cool>0||p.attackAnim>0||paused||stopped||isDeviceSuspended()||victoryDelay>0)return;
     wi=index;const id=level.weapons[wi],w=W[id];hud();
     const ranged=['projectile','boomerang'].includes(w.attackType),duration=ranged?.6:w.attackType==='thrust'?.48:.42;
     cool=Math.max(duration,w.cooldown/1000);p.attackAnim=duration;p.attackKind=ranged?'skill':'attack';p.attackDir=p.dir;p.anim=p.attackKind;p.animTime=0;
@@ -391,7 +393,7 @@ export function battle(level,callbacks){
     ctx.restore();
   }
 
-  function loop(t){if(stopped)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!paused){let left=dt;while(left>0&&!paused&&!stopped){const sub=Math.min(left,1/120);step(sub);pressed.clear();left-=sub}}if(stopped)return;draw();raf=requestAnimationFrame(loop)}
+  function loop(t){if(stopped)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!paused&&!isDeviceSuspended()){let left=dt;while(left>0&&!paused&&!stopped&&!isDeviceSuspended()){const sub=Math.min(left,1/120);step(sub);pressed.clear();left-=sub}}if(stopped)return;draw();raf=requestAnimationFrame(loop)}
   raf=requestAnimationFrame(loop);
-  onLeave(()=>{stopped=true;cancelAnimationFrame(raf);modalKeyCleanup();clearInput();setGamePaused(false);setChrome({onHome:callbacks.exit,onRecord:callbacks.records,onPause:null,pauseEnabled:false})});
+  onLeave(()=>{unbindTouch();stopped=true;cancelAnimationFrame(raf);modalKeyCleanup();clearInput();setGamePaused(false);setChrome({onHome:callbacks.exit,onRecord:callbacks.records,onPause:null,pauseEnabled:false})});
 }

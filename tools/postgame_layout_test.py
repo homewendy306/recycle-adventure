@@ -7,7 +7,7 @@ css='\n'.join((ROOT/'assets/style'/f).read_text() for f in ['index.css','defeat.
 # Preserve artwork in the isolated document; no HTTP navigation is needed.
 css=re.sub(r'url\([\'"]?(\.\./[^\)\'"]+)[\'"]?\)',lambda m:'url("'+data((ROOT/'assets/style'/m[1]).resolve())+'")' if ('crystal-stage-' in m[1] or '/font/' in m[1] or 'cyvs-' in m[1]) and (ROOT/'assets/style'/m[1]).is_file() else m[0],css)
 # Avoid enormous irrelevant home wind animation in test only.
-html=re.sub(r'<link[^>]+>|<script[^>]*>.*?</script>','',(ROOT/'game.html').read_text(),flags=re.S)
+html=re.sub(r'<link[^>]+>|<script[^>]*>.*?</script>','',(ROOT/'index.html').read_text(),flags=re.S)
 html=html.replace('</head>','<style>'+css+'</style></head>')
 def src(f):return re.sub(r'^import .*?;\n','',(ROOT/f).read_text(),flags=re.M).replace('export const ','const ').replace('export function ','function ')
 script='''const sfx=()=>{},speakEffect=()=>{},stopSpokenEffect=()=>{},setMusic=()=>{},initFullscreen=()=>{},toggleFullscreen=()=>{},fullscreenLabel=()=> '全螢幕',isFullscreen=()=>false,getAudioSettings=()=>({musicEnabled:true,musicVolume:65,sfxEnabled:true,sfxVolume:90}),setAudioSettings=()=>{};function battle(l,callbacks){window.lastStage=l.id;window.completeBattle=()=>callbacks.win(550);window.failBattle=()=>callbacks.lose(375)};'''

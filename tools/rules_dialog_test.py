@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 import re
 css=(ROOT/'assets/style/index.css').read_text()
-html=(ROOT/'game.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js"></script>','')
+html=(ROOT/'index.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css?v=21.76">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js?v=21.76"></script>','')
 def source(path):
     t=(ROOT/path).read_text()
     return re.sub(r'^import .*?;\n','',t,flags=re.M).replace('export const ','const ').replace('export function ','function ')

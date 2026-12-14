@@ -1,67 +1,12 @@
-:root {color-scheme: dark; background: #081521}
-html, body {width: 100%; height: 100%; margin: 0; overflow: hidden}
-.viewport-fit {position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#gameFrame {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: block;
-  border: 0;
-  background: #102537;
-  transform: translate(-50%, -50%) scale(var(--game-scale, .01));
-}
-noscript {position: fixed; inset: 45% 0 auto; text-align: center}
-
-/* The post-battle artwork fills the window around the fixed-ratio controls. */
-:root[data-hosted-scene] #gameFrame {background: transparent}
-:root:is([data-hosted-scene="sorting"],[data-hosted-scene="sorting-score"]) {
-  --sorting-campus: url('../img/backgrounds/cyvs-zhongzheng-anime.jpg');
-  background:
-    linear-gradient(180deg,#15365076,#3343573d 38%,#1d32455c 65%,#172733c7),
-    var(--sorting-campus) center/cover no-repeat;
-}
-:root:is([data-hosted-scene="sorting"],[data-hosted-scene="sorting-score"])[data-hosted-power="plastic"] {
-  --sorting-campus: url('../img/backgrounds/cyvs-hongdao-anime.jpg');
-}
-:root[data-hosted-scene="sorting-score"] .viewport-fit::before {
-  position: fixed;
-  inset: 0;
-  background: #0716239c;
-  pointer-events: none;
-  content: '';
-}
-:root[data-hosted-scene="reward"] {
-  background: radial-gradient(ellipse at 50% 42%,#3f779a8f,transparent 74%),
-    linear-gradient(162deg,#173e58,#172f46 65%,#28524f);
-}
-:root[data-hosted-scene="reward"][data-hosted-power="plastic"] {
-  background: radial-gradient(ellipse at 50% 42%,#4b8d7a8f,transparent 74%),
-    linear-gradient(162deg,#234f59,#1a354c 65%,#244e49);
-}
-:root:is([data-hosted-scene="collection"],[data-hosted-scene="ending"]) {
-  background: linear-gradient(165deg,#133649da,#24595cb8 45%,#15374bef),
-    url('../img/backgrounds/cyvs-zhongzheng-anime.jpg') center/cover no-repeat;
-}
-:root[data-hosted-scene="ending"] .viewport-fit::before {
-  position: fixed;
-  inset: -75%;
-  background: repeating-conic-gradient(from 18deg,#ffecaa22 0deg 10deg,transparent 10deg 30deg);
-  animation: hosted-final-rays 24s linear infinite;
-  pointer-events: none;
-  content: '';
-}
-@keyframes hosted-final-rays {to {transform: rotate(360deg)}}
-@media (prefers-reduced-motion: reduce) {
-  :root[data-hosted-scene="ending"] .viewport-fit::before {animation: none}
-}
-:root[data-hosted-scene="map"] {background: linear-gradient(145deg,#153949,#1f514f)}
-:root[data-hosted-scene="reward"] .viewport-fit::before {
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(180deg,#07142178,#06111fbd);
-  pointer-events: none;
-  content: '';
-}
-
-
-/* V21.51: post-battle UI occupies the real viewport, without iframe scaling. */
-#gameFrame.native-scene {width:100%;height:100%;inset:0;transform:none;background:#102537}
+/* Single document viewport. The fixed stage scales visually, never changes simulation coordinates. */
+html,body.fixed-game{width:100%;height:100%;min-height:0;margin:0;padding:0;overflow:hidden;background:#081521;color-scheme:light}
+html[data-scene-type="map"],html[data-scene-type="map"] body.fixed-game{background:linear-gradient(145deg,#153949,#1f514f)}
+#stageViewport{position:absolute;left:50%;top:50%;width:1280px;height:710px;transform:translate(-50%,-50%) scale(var(--game-scale,.01));transform-origin:center;container:game-stage / size;--stage-vw:12.8px;--stage-vh:7.1px;--stage-vmin:7.1px;--stage-vmax:12.8px;--available-h:710px;overflow:hidden;background:#102537}
+#stageViewport.native-scene{left:0;top:0;width:100%;height:100%;transform:none;--stage-vw:1vw;--stage-vh:1dvh;--stage-vmin:1vmin;--stage-vmax:1vmax;--available-h:100dvh}
+#stageViewport #app,#stageViewport #screen{width:100%;height:100%;min-height:0;max-width:none;margin:0;aspect-ratio:auto}
+#stageViewport #app{padding:0}
+#stageViewport #screen:has(>.defeat-view){overflow:hidden;background:#102438}
+#stageViewport .overlay-root{position:absolute;inset:0}
+/* The notification layer lives on body, not the scaled game stage. */
+#apiMessageLayer{position:fixed;top:clamp(44px,17vh,130px);max-width:calc(100vw - 32px)}
+noscript{position:fixed;inset:45% 0 auto;text-align:center;color:white}

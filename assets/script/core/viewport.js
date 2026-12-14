@@ -1,87 +1,45 @@
+// One document: keep a 1280 x 710 logical stage; native scenes use real viewport.
 export function fitGameScale(viewWidth,viewHeight,gameWidth,gameHeight){
   return Math.min(viewWidth/gameWidth,viewHeight/gameHeight);
 }
-
-function hostedScene(scene){
-  if(!scene)return '';
-  const has=name=>scene.classList.contains(name);
-  if(has('defeat-view'))return '';
-  if(has('sorting-stage'))return scene.querySelector('#sortingClear')?.hidden===false?'sorting-score':'sorting';
-  if(has('result-full'))return 'reward';
-  if(has('power-room'))return 'collection';
-  if(has('finale'))return 'ending';
-  if(has('campus-page'))return 'map';
-  return '';
+export function isNativeScene(screen){
+  const scene=screen?.firstElementChild;
+  return Boolean(scene?.matches('.defeat-view,.sorting-stage,.result-full,.power-room,.finale') || screen?.querySelector('.overlay .dialog.chest-slots'));
 }
-
-if(typeof document!=='undefined'){
-  const frame=document.getElementById('gameFrame');
-  const viewport=frame.parentElement;
-  const defeatHost=document.getElementById('defeatHost');
-  const update=()=>{
-    const scale=fitGameScale(viewport.clientWidth,viewport.clientHeight,frame.width,frame.height);
-    frame.style.setProperty('--game-scale',String(scale));
-  };
-  update();
-  window.addEventListener('resize',update);
-  document.addEventListener('fullscreenchange',update);
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(update).observe(viewport);
-  let sceneObserver;
-  function watchScene(){
-    sceneObserver?.disconnect();
-    const gameDocument=frame.contentDocument;
-    const screen=gameDocument?.getElementById('screen');
-    const updateBackdrop=()=>{
-      const defeat=screen?.firstElementChild;
-      const stage=defeat?.classList.contains('defeat-view')?defeat.dataset.stage:'';
-      const active=['1','2','3'].includes(stage);
-      // Do not composite a transparent iframe: hide it and show a real, opaque host view.
-      if(active){
-        if(defeatHost.hidden || defeatHost.dataset.stage!==stage){
-          const view=defeat.cloneNode(true);
-          defeatHost.replaceChildren(view);
-          defeatHost.dataset.stage=stage;
-          for(const id of ['retry','backHome']){
-            view.querySelector('#'+id).onclick=()=>screen.querySelector('#'+id)?.click();
-          }
-        }
-        defeatHost.hidden=false;
-        frame.style.visibility='hidden';
-        frame.inert=true;
-      }else if(!defeatHost.hidden){
-        defeatHost.hidden=true;
-        defeatHost.replaceChildren();
-        delete defeatHost.dataset.stage;
-        frame.style.visibility='visible';
-        frame.inert=false;
-        frame.focus({preventScroll:true});
-      }
-      const mode=hostedScene(screen?.firstElementChild);
-      const slot=Boolean(screen?.querySelector?.('.overlay .dialog.chest-slots'));
-      const native=slot||Boolean(mode && mode!=='map');
-      frame.classList.toggle('native-scene',native);
-      gameDocument?.documentElement?.classList.toggle('native-post-scene',native&&!slot);
-      gameDocument?.documentElement?.classList.toggle('native-slot-scene',slot);
-      if(mode && !native){
-        document.documentElement.dataset.hostedScene=mode;
-        document.documentElement.dataset.hostedPower=screen.firstElementChild.dataset.power||'paper';
-      }else{
-        delete document.documentElement.dataset.hostedScene;
-        delete document.documentElement.dataset.hostedPower;
-      }
-      gameDocument?.documentElement?.classList.toggle('scene-backdrop-hosted',Boolean(mode && !native));
-    };
-    updateBackdrop();
-    if(screen){
-      sceneObserver=new MutationObserver(records=>{
-        if(records.some(({target})=>target===screen||target.id==='sortingClear'||target.classList?.contains('chest-slots')))updateBackdrop();
-      });
-      sceneObserver.observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
-    }
+export function initViewport(){
+  const stage=document.getElementById('stageViewport');
+  const screen=document.getElementById('screen');
+  if(!stage||!screen)return;
+  function update(){
+    const modal=Boolean(document.querySelector('#overlay:not([hidden]) .modal-card, #screen .overlay:not([hidden]) .dialog:not(.chest-slots)')) && document.documentElement.classList.contains('touch-device');
+    const native=isNativeScene(screen);
+    stage.classList.toggle('mobile-modal',modal);
+    const slot=Boolean(screen.querySelector('.overlay .dialog.chest-slots'));
+    stage.classList.toggle('native-scene',native);
+    document.documentElement.classList.toggle('native-post-scene',native&&!slot);
+    document.documentElement.classList.toggle('native-slot-scene',slot);
+    document.documentElement.dataset.sceneMode=native?'native':'fixed';
+    document.documentElement.dataset.sceneType=screen.firstElementChild?.classList.contains('campus-page')?'map':'';
+    const bodyStyle=getComputedStyle(stage.parentElement);
+    const availableWidth=stage.parentElement.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0);
+    const availableHeight=stage.parentElement.clientHeight-parseFloat(bodyStyle.paddingTop||0)-parseFloat(bodyStyle.paddingBottom||0);
+    const vv=window.visualViewport;
+    stage.style.setProperty('--modal-height',`${vv?.height||availableHeight}px`);
+    stage.style.setProperty('--modal-top',`${vv?.offsetTop||0}px`);
+    stage.style.setProperty('--game-scale',String(fitGameScale(availableWidth,availableHeight,1280,710)));
   }
-  watchScene();
-  frame.addEventListener('load',()=>{
-    watchScene();
-    if(defeatHost.hidden)frame.focus({preventScroll:true});
-  });
+  update();
+  new MutationObserver(records=>{
+    if(records.some(({target})=>target===screen||target.id==='sortingClear'||target.classList?.contains('chest-slots')||target.classList?.contains('overlay')||target.classList?.contains('dialog')))update();
+  }).observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  const overlay=document.getElementById('overlay');
+  if(overlay)new MutationObserver(update).observe(overlay,{childList:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',update);
+  window.visualViewport?.addEventListener('resize',update);
+  window.visualViewport?.addEventListener('scroll',update);
+  document.addEventListener('gameinputreset',update);
+  document.addEventListener('fullscreenchange',update);
+  document.addEventListener('webkitfullscreenchange',update);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(update).observe(stage.parentElement);
 }
+if(typeof document!=='undefined')initViewport();

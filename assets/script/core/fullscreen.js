@@ -1,9 +1,6 @@
 // Keep the game coordinates unchanged. Fullscreen only changes the viewport.
 let noticeTimer;
-function fullscreenDocument(){
-  if(typeof window!=='undefined'&&window.frameElement?.id==='gameFrame')return window.parent.document;
-  return document;
-}
+function fullscreenDocument(){return document}
 export function isFullscreen(doc=fullscreenDocument()){return Boolean(doc.fullscreenElement||doc.webkitFullscreenElement)}
 export function fullscreenLabel(doc=fullscreenDocument()){return isFullscreen(doc)?'退出全螢幕':'全螢幕'}
 function refresh(){

@@ -10,7 +10,7 @@ for f in (ROOT/'assets/img/ui').glob('crystal-stage-*.svg'):
     css=css.replace('../img/ui/'+f.name,'data:image/svg+xml;base64,'+base64.b64encode(f.read_bytes()).decode())
 f=ROOT/'assets/img/ui/defeat-hero-scene.webp'
 css=css.replace('../img/ui/'+f.name,'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode())
-html=(ROOT/'game.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css?v=21.50">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js?v=21.50"></script>','')
+html=(ROOT/'index.html').read_text().replace('<link rel="stylesheet" href="assets/style/index.css?v=21.76">','<style>'+css+'</style>').replace('<script type="module" src="assets/script/main.js?v=21.76"></script>','')
 def source(path):
     t=(ROOT/path).read_text()
     return re.sub(r'^import .*?;\n','',t,flags=re.M).replace('export const ','const ').replace('export function ','function ')
